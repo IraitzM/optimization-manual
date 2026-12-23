@@ -194,6 +194,37 @@ worst-case cost, but it answers a different question. Real use also requires
 credible probabilities, costs, and operational constraints, plus testing
 against outcomes not used to build the model.
 
+## Beyond expected-cost two-stage models
+
+A broader stochastic optimization problem may introduce several additional
+challenges:
+
+- **Chance constraints** limit the probability that a requirement is violated,
+  for example requiring service of at least 95% of demand. They replace the
+  question "what is the expected cost?" with "how often may an outcome fail?"
+- **Risk measures** assign more weight to especially bad outcomes. Models using
+  quantities such as conditional value at risk can avoid decisions that perform
+  well on average but create unacceptable tail losses.
+- **Robust optimization** assumes that uncertain quantities belong to a range
+  or set and seeks a solution that remains feasible or performs acceptably for
+  every outcome in that set. It may require fewer probability estimates than
+  stochastic optimization, but it can be conservative.
+- **Multistage problems** allow decisions and uncertainty to alternate over
+  several periods. Decisions become policies that respond to newly observed
+  information rather than a single first-stage and second-stage choice.
+- **Distributional uncertainty** occurs when the probabilities or probability
+  distributions themselves are uncertain. The model may optimize over a family
+  of plausible distributions, making it sensitive to data quality and model
+  assumptions.
+- **Sampling and decomposition** become important when scenarios are numerous
+  or generated from a continuous distribution. Solution methods may use
+  scenario sampling, extensive-form formulations, or decomposition to keep
+  the problem manageable.
+
+The appropriate approach depends on what is uncertain, what information will
+be available when decisions are made, and whether average performance or
+controlled exposure to adverse outcomes is the main concern.
+
 ## Try it yourself
 
 1. Why is it invalid to choose $q=4$ in the low scenario and $q=12$ in the
