@@ -7,10 +7,20 @@ project:
 book:
   title: "Optimization Manual"
   author: "Iraitz Montalbán"
+  date: "12/23/2026"
   site-url: https://iraitzm.github.io/optimization-manual/
   repo-url: https://github.com/IraitzM/optimization-manual
   page-navigation: true
   search: true
+  page-footer:
+    left: "Copyright 2026, Iraitz Montalbán"
+    right:
+      - icon: github
+        href: https://github.com/IraitzM
+      - icon: linkedin
+        href: https://www.linkedin.com/in/iraitzmontalban/
+    border: false
+    background: light
   sidebar:
     collapse-level: 1
     style: docked
