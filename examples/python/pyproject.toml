@@ -1,0 +1,13 @@
+[project]
+name = "optimization-manual-examples"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "cvxpy>=1.6,<2",
+    "highspy>=1.9,<2",
+    "matplotlib>=3.7,<4",
+    "numpy>=1.23.5,<3",
+    "pyomo>=6.8,<7",
+    "pymoo>=0.6.1,<0.7",
+    "scipy>=1.15,<2",
+]

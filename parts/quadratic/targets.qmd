@@ -1,0 +1,221 @@
+# Balancing targets with a quadratic objective
+
+The [linear example](../linear/resource-allocation.qmd) maximizes profit at a
+constant rate per unit. Sometimes the goal is instead to stay close to
+preferred values: the further a choice is from a target, the more we might
+want to penalize the deviation.
+
+## A capacity trade-off
+
+Suppose two teams would ideally receive 3 and 1 units of a resource. Only 3
+units are available in total. Let $x$ and $y$ be their allocations. We minimize
+the sum of squared deviations from their targets:
+
+$$
+\begin{aligned}
+\text{minimize}\quad & (x-3)^2 + (y-1)^2 \\
+\text{subject to}\quad & x+y \leq 3,\\
+& x,y \geq 0.
+\end{aligned}
+$$
+
+The targets need 4 units, so they cannot both be met. Squaring treats equal
+positive and negative deviations alike and penalizes a deviation of 2 four
+times as much as a deviation of 1. This is a modeling choice, not a universal
+measure of fairness: weights could express different priorities, and the units
+should be comparable.
+
+The objective contains squared variables, so it is nonlinear. Specifically,
+this is a **quadratic program** (QP): the objective is quadratic and the
+constraints are linear. Its objective is convex, and the feasible region is
+convex. Not every nonlinear objective is convex, and a solver that supports
+this QP does not necessarily support arbitrary nonlinear models.
+
+## Solution and a bound
+
+The solution is $(x,y)=(2.5,0.5)$, with objective value $0.5$ and all
+capacity used. Both teams fall short of their target by $0.5$.
+
+To check optimality independently, define $u=3-x$ and $v=1-y$. The capacity
+constraint gives $u+v=4-x-y \geq 1$. For any real $u,v$,
+$u^2+v^2 \geq (u+v)^2/2$, so every feasible allocation has objective at least
+$1/2$. The proposed allocation attains that bound. The strict convexity of
+this objective makes the solution unique.
+
+This example uses HiGHS for a continuous convex QP. The Python example uses
+Pyomo's `highs` interface for the quadratic objective, rather than the
+`appsi_highs` interface used in the linear example. Solver support depends on
+the formulation and interface; HiGHS is not a general nonlinear solver.
+
+## How quadratic programs are solved
+
+A quadratic objective has curvature, so an LP simplex procedure is not
+automatically an algorithm for this problem. Common approaches for
+continuous QPs include **active-set methods** and
+[interior-point methods](../linear/fundamentals.qmd#interior-point-methods).
+An active-set method works with a changing estimate of which inequality
+constraints are binding, solves subproblems based on that estimate, and
+updates it as needed. For our solution, $x+y\leq3$ is binding while the
+nonnegativity bounds are not.
+
+Interior-point methods instead use barrier or primal-dual techniques to
+approach a solution while accounting for the inequalities. For a convex QP,
+the combination of convexity and an appropriate optimality certificate can
+establish global optimality, subject to numerical tolerances. For a
+nonconvex quadratic objective, a local solution need not be globally best.
+Adding integer variables changes the problem class again.
+
+The examples use HiGHS' default QP settings; they do not explicitly select
+an interior-point method. HiGHS provides an active-set QP solver; consult
+the [solver documentation](https://ergo-code.github.io/HiGHS/stable/solvers/)
+for algorithms and options supported by a particular version. Do not assume
+every QP or mixed-integer QP is supported by every backend.
+
+## Checking a boundary solution: Lagrange multipliers and KKT
+
+At $(2.5,0.5)$ the objective gradient is $(-1,-1)$, not zero. That does
+not rule out an optimum: increasing either allocation would reduce the
+objective but violate the capacity limit. A **Lagrange multiplier**
+accounts for the effect of a constraint on the stationarity condition.
+
+Write the inequalities as $x+y-3\leq0$, $-x\leq0$, and $-y\leq0$.
+For nonnegative multipliers $\lambda$, $\alpha$, and $\beta$, the
+Lagrangian is
+
+$$
+\mathcal{L}=(x-3)^2+(y-1)^2
++\lambda(x+y-3)-\alpha x-\beta y.
+$$
+
+The **Karush--Kuhn--Tucker (KKT) conditions** combine:
+
+1. **Primal feasibility:** the original inequalities hold.
+2. **Dual feasibility:** $\lambda,\alpha,\beta\geq0$ for this sign convention.
+3. **Stationarity:** $\nabla_{x,y}\mathcal{L}=0$.
+4. **Complementary slackness:** each multiplier times its constraint value
+   is zero.
+
+At $(x,y)=(2.5,0.5)$, take $(\lambda,\alpha,\beta)=(1,0,0)$.
+The capacity constraint is binding, the nonnegativity constraints are
+slack, and stationarity is $(-1,-1)+1(1,1)=(0,0)$. Thus all four
+conditions hold. Because this is a convex minimization problem with
+convex constraints, these KKT conditions certify a global optimum.
+
+In general, KKT conditions require suitable constraint qualifications to
+be necessary at a local optimum. Without convexity, even a KKT point need
+not be a local minimum or a global solution. Multipliers and their signs
+depend on how constraints are written and on solver conventions. In this
+model $\lambda=1$ also gives the *local* reduction in optimal objective
+per extra unit of capacity; it is not valid for arbitrarily large changes.
+See [Boyd and Vandenberghe](https://web.stanford.edu/~boyd/cvxbook/)
+for duality, constraint qualifications, and optimality conditions.
+
+## Proximal methods for nonsmooth objectives
+
+Some models add a nonsmooth term, such as an absolute-value penalty. For
+an objective $f(x)+g(x)$ with smooth $f$, a **proximal-gradient** step is
+
+$$
+x_{k+1}=\operatorname{prox}_{\eta g}
+\left(x_k-\eta\nabla f(x_k)\right),
+\qquad
+\operatorname{prox}_{\eta g}(v)=
+\arg\min_z\left(g(z)+\frac{(z-v)^2}{2\eta}\right).
+$$
+
+Here $\eta>0$. The proximal operation balances reducing $g$ against
+staying close to the gradient step. For $g(z)=|z|$, it is
+**soft-thresholding**: $\operatorname{sign}(v)\max(|v|-\eta,0)$.
+For example, minimizing $\frac12(x-3)^2+|x|$, start at $x_0=0$ with
+$\eta=0.5$. The gradient step gives $v=1.5$ and soft-thresholding gives
+$x_1=1$. The optimum is $x=2$; one step need not reach it.
+
+For convex constrained problems, projection onto a closed convex feasible
+set is a special proximal operation, associated with its indicator
+function. Convergence depends on assumptions and step-size choice; a
+proximal operation itself can be costly. The QP programs below use HiGHS,
+not proximal gradient. See [Parikh and Boyd](https://web.stanford.edu/~boyd/papers/prox_algs.html)
+for nonsmooth and large-scale applications.
+
+## Run the example
+
+Set up the language environment as described in the
+[linear example](../linear/resource-allocation.qmd#implementations), then
+run the following commands from the repository root.
+
+::: {.panel-tabset}
+## Julia
+
+[Complete JuMP example](../../examples/julia/quadratic_targets.jl):
+
+```julia
+@variable(model, x >= 0)
+@variable(model, y >= 0)
+@constraint(model, x + y <= 3)
+@objective(model, Min, (x - 3)^2 + (y - 1)^2)
+```
+
+```sh
+julia --project=examples/julia examples/julia/quadratic_targets.jl
+```
+
+## Python
+
+[Complete Pyomo example](../../examples/python/quadratic_targets.py):
+
+```python
+model.x = Var(domain=NonNegativeReals)
+model.y = Var(domain=NonNegativeReals)
+model.capacity = Constraint(expr=model.x + model.y <= 3)
+model.deviation = Objective(expr=(model.x - 3) ** 2 + (model.y - 1) ** 2)
+```
+
+```sh
+uv run --locked --project examples/python python examples/python/quadratic_targets.py
+```
+
+## Rust
+
+[Complete Oximo example](../../examples/rust/src/bin/quadratic_targets.rs):
+
+```rust
+variable!(model, x >= 0.0);
+variable!(model, y >= 0.0);
+constraint!(model, capacity, x + y <= 3.0);
+objective!(model, Min, (x - 3.0).powi(2) + (y - 1.0).powi(2));
+```
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --bin quadratic_targets
+```
+:::
+
+The programs check the solver status before reporting the allocation and
+deviation. Expect small floating-point differences from the exact values.
+
+## Try it yourself
+
+1. Increase capacity to 4. Can both targets be met?
+2. With capacity 3, compare $(3,0)$ and $(2.5,0.5)$. Which has the smaller
+   squared deviation?
+3. Give the first team's deviation a larger weight. What decision would that
+   weight represent?
+4. Why can the objective gradient be nonzero at the capacity-constrained
+   optimum?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. Yes: $(3,1)$ is feasible and has objective 0.
+2. $(3,0)$ has objective 1; $(2.5,0.5)$ has objective $0.5$.
+3. Deviating from the first target is treated as more costly, so the model
+   gives that target greater priority.
+4. The constraint prevents moving freely in every descent direction; the
+   capacity multiplier balances the objective gradient in stationarity.
+:::
+
+Next, explore [local minima of a nonconvex function](../nonlinear/local-minima.qmd),
+then change the *types* of decisions in the
+[integer production example](../integer/setup.qmd). For deeper treatment of
+convexity and quadratic programming, see
+[Boyd and Vandenberghe](https://web.stanford.edu/~boyd/cvxbook/).

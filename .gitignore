@@ -1,0 +1,8 @@
+_book/
+.quarto/
+.venv/
+__pycache__/
+examples/rust/target/
+
+/.quarto/
+**/*.quarto_ipynb

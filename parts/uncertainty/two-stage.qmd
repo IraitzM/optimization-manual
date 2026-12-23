@@ -1,0 +1,217 @@
+# Production under uncertain demand
+
+The earlier workshop models assumed that every input was known. In practice,
+demand may not be known when production must begin. A decision based only on
+the average demand can perform differently from one that considers several
+possible outcomes.
+
+## Decide now, respond later
+
+Suppose we choose a production quantity before demand is known. Each unit
+produced costs 1. After demand is observed, each unit of unmet demand costs 4
+as a shortage penalty, and each unused unit costs 1 to hold or dispose of.
+These are illustrative costs; in particular, the model does not separately
+include sales revenue.
+
+We assume two possible demand scenarios:
+
+| Scenario | Demand | Probability |
+|---|---:|---:|
+| Low | 4 | 0.75 |
+| High | 12 | 0.25 |
+
+Probabilities are model inputs, not guarantees. They add to 1, and their
+weighted average demand is $0.75(4)+0.25(12)=6$. We allow fractional
+quantities to keep the example linear.
+
+The **first-stage** decision is production, chosen before we learn which
+scenario occurs. In the **second stage**, shortage and surplus are determined
+for the observed scenario. The important restriction is that production
+cannot depend on the future scenario: there is one shared production
+variable, not a separate quantity chosen with hindsight for each outcome.
+
+## A two-stage model
+
+Let $q \geq 0$ be production, and let $u_s,v_s \geq 0$ be shortage and
+surplus in scenario $s$. With scenario demand $d_s$ and probability $p_s$:
+
+$$
+\begin{aligned}
+\text{minimize}\quad & q + \sum_s p_s(4u_s+v_s)\\
+\text{subject to}\quad & q+u_s-v_s=d_s && \text{for each scenario }s,\\
+& q,u_s,v_s \geq 0.
+\end{aligned}
+$$
+
+The balance constraint accounts for any gap between production and demand.
+Since shortage and surplus both have positive costs and both scenarios have
+positive probability, an optimal solution has
+$u_s=\max(d_s-q,0)$ and $v_s=\max(q-d_s,0)$. The objective adds production
+cost to the probability-weighted recourse costs. Despite the uncertainty,
+this finite-scenario formulation is a linear program.
+
+## Solve and compare fairly
+
+We compare two decisions:
+
+1. **Scenario-based plan:** optimize $q$ and the scenario-specific recourse
+   together using the two probabilities.
+2. **Mean-demand plan:** solve a deterministic model where demand is fixed at
+   its mean, 6. Then **fix that production quantity** and evaluate its
+   shortage and surplus under the original two scenarios.
+
+| Plan | Production $q$ | Low: shortage / surplus | High: shortage / surplus | Expected total cost |
+|---|---:|---:|---:|---:|
+| Scenario-based | 4 | 0 / 0 | 8 / 0 | 12 |
+| Mean-demand | 6 | 0 / 2 | 6 / 0 | 13.5 |
+
+For the scenario-based plan, the cost is
+$4+0.75(0)+0.25(4\cdot8)=12$. For the mean-demand plan, it is
+$6+0.75(2)+0.25(4\cdot6)=13.5$. The latter's *deterministic* predicted cost
+is only 6, but comparing that number with 12 would be misleading: the two
+numbers use different assumptions about demand. Both expected costs in the
+table use the same original distribution.
+
+The scenario-based result is optimal for the stated inputs. One way to see
+this is to write the expected cost as a function of $q$:
+
+$$
+C(q)=
+\begin{cases}
+24-3q, & 0\leq q\leq 4,\\
+9+0.75q, & 4\leq q\leq 12,\\
+2q-6, & q\geq 12.
+\end{cases}
+$$
+
+The first segment decreases and the next two increase, so the minimum is
+$C(4)=12$. The expected-cost advantage over this mean-demand plan is 1.5
+for this model; it is not a universal improvement for all distributions or
+costs.
+
+## Scaling to more scenarios: Benders decomposition
+
+The example solves one **extensive-form** LP containing both scenarios at
+once. With many scenarios, the model can grow substantially. In suitable
+two-stage models, **Benders decomposition** separates a master problem for
+the shared first-stage decision from scenario subproblems for recourse.
+
+For a minimization problem, the master uses a variable $\theta$ to estimate
+expected recourse cost. It proposes production $q$; subproblems evaluate
+shortage and surplus for each scenario at that $q$. For linear recourse,
+dual information can produce valid **optimality cuts** that lower-bound
+recourse cost as a function of $q$. The master adds cuts and proposes
+another decision. If a recourse subproblem is infeasible, a suitable
+feasibility cut can exclude incompatible first-stage decisions; this
+example's shortage and surplus variables make recourse feasible for every
+nonnegative production quantity.
+
+For example, at $q=4$, expected recourse cost is $8$. One valid cut is
+$\theta\geq9-q/4$: at $q=4$ it gives 8, and it lower-bounds the expected
+recourse cost for every $q\geq0$. The master also needs a valid initial
+lower bound such as $\theta\geq0$. Successive cuts improve its lower
+bound; a feasible first-stage decision evaluated in all scenarios gives an
+upper bound. Stop when the bounds are sufficiently close. This cut is an
+illustration, not an iteration emitted by the examples, which use the
+extensive form.
+
+Decomposition is not automatically faster; its usefulness depends on model
+structure and subproblem cost. See [JuMP's Benders tutorial](https://jump.dev/JuMP.jl/stable/tutorials/algorithms/benders_decomposition/)
+for implementation details, including feasibility and optimality cuts.
+
+## Run the example
+
+Set up the language environment using the
+[linear example](../linear/resource-allocation.qmd#implementations), then run
+one of the commands below from the repository root. Each program solves the
+scenario model, solves the mean-demand model, and re-evaluates that decision
+with production fixed under the original scenarios. It checks solver status
+before reporting the results.
+
+::: {.panel-tabset}
+## Julia
+
+[Complete JuMP example](../../examples/julia/uncertain_demand.jl):
+
+```julia
+@variable(model, production >= 0)
+@variable(model, shortage[1:2] >= 0)
+@variable(model, surplus[1:2] >= 0)
+@constraint(model, [s in 1:2], production + shortage[s] - surplus[s] == demand[s])
+@objective(model, Min, production + sum(PROBABILITY[s] * (4shortage[s] + surplus[s]) for s in 1:2))
+```
+
+```sh
+julia --project=examples/julia examples/julia/uncertain_demand.jl
+```
+
+## Python
+
+[Complete Pyomo example](../../examples/python/uncertain_demand.py):
+
+```python
+model.scenarios = RangeSet(0, 1)
+model.production = Var(domain=NonNegativeReals)
+model.shortage = Var(model.scenarios, domain=NonNegativeReals)
+model.surplus = Var(model.scenarios, domain=NonNegativeReals)
+model.balance = Constraint(
+    model.scenarios,
+    rule=lambda m, s: m.production + m.shortage[s] - m.surplus[s] == demand[s],
+)
+```
+
+```sh
+uv run --locked --project examples/python python examples/python/uncertain_demand.py
+```
+
+## Rust
+
+[Complete Oximo example](../../examples/rust/src/bin/uncertain_demand.rs):
+
+```rust
+variable!(model, production >= 0.0);
+variable!(model, shortage[s in 0..2] >= 0.0);
+variable!(model, surplus[s in 0..2] >= 0.0);
+constraint!(model, balance[s in 0..2], production + shortage[s] - surplus[s] == demand[s]);
+```
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --bin uncertain_demand
+```
+:::
+
+The code uses two identical mean-demand entries when solving the deterministic
+model. Because their probabilities sum to one, this is equivalent to a
+single certain-demand scenario. The actual scenario values are restored for
+the fixed-production evaluation.
+
+## Limits of this model
+
+Minimizing expected cost does not guarantee a good outcome in every scenario:
+the selected plan has a shortage of 8 when demand is high. A risk-averse or
+robust formulation could express a different preference, such as limiting
+worst-case cost, but it answers a different question. Real use also requires
+credible probabilities, costs, and operational constraints, plus testing
+against outcomes not used to build the model.
+
+## Try it yourself
+
+1. Why is it invalid to choose $q=4$ in the low scenario and $q=12$ in the
+   high scenario when reporting a first-stage plan?
+2. What is the expected cost of producing 6 under the original scenarios?
+3. If both scenarios have probability 0.5 and all costs stay the same, which
+   production quantity minimizes expected cost?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. It assumes the future demand is known when production is chosen. That is a
+   perfect-information comparison, not a feasible first-stage policy.
+2. It is $6+0.75(2)+0.25(24)=13.5$.
+3. Producing 12 minimizes expected cost. Between 4 and 12, one additional unit
+   costs 1 plus 0.5 in expected surplus but avoids 2 in expected shortage.
+:::
+
+For a more detailed scenario-based model and risk aversion, see
+[JuMP's two-stage stochastic programming tutorial](https://jump.dev/JuMP.jl/stable/tutorials/applications/two_stage_stochastic/).
+Next, explore [heuristic scheduling](../heuristics/genetic-scheduling.qmd).

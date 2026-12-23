@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 470" role="img" aria-labelledby="title description">
+  <title id="title">A second-order cone constraint as a unit disk</title>
+  <desc id="description">A unit disk centered at the origin represents feasible x and y. The maximum of x plus y occurs at one over square root two on each axis, where a diagonal objective line touches the disk. The point one one lies outside.</desc>
+  <rect width="850" height="470" fill="#fff"/>
+  <g font-family="sans-serif" fill="#172333">
+    <text x="60" y="32" font-size="21" font-weight="bold">Maximize x + y inside the unit disk</text>
+    <rect x="105" y="55" width="320" height="320" fill="none" stroke="#a3511b" stroke-width="2" stroke-dasharray="8 6"/>
+    <circle cx="265" cy="215" r="160" fill="#d9eae1" stroke="#267750" stroke-width="2.5"/>
+    <path d="M65 215H465 M265 410V38" fill="none" stroke="#334556" stroke-width="1.5"/>
+    <path d="M331.3 55 L425 148.7" fill="none" stroke="#1453a4" stroke-width="3.5"/>
+    <path d="M265 215 L378.14 101.86" stroke="#267750" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="378.14" cy="101.86" r="7" fill="#1453a4"/>
+    <path d="M419 49 L431 61 M431 49 L419 61" stroke="#a3511b" stroke-width="3"/>
+    <g font-size="16">
+      <text x="470" y="221">x</text><text x="273" y="48">y</text><text x="245" y="236">0</text>
+      <text x="100" y="236">-1</text><text x="420" y="236">1</text><text x="240" y="61">1</text><text x="232" y="381">-1</text>
+    </g>
+    <g font-size="17">
+      <circle cx="530" cy="95" r="7" fill="#1453a4"/>
+      <text x="548" y="101" font-weight="bold">Optimum: (1/√2, 1/√2)</text>
+      <text x="548" y="127">Objective value: √2</text>
+      <path d="M520 175h38" stroke="#1453a4" stroke-width="3.5"/>
+      <text x="572" y="181">x + y = √2</text>
+      <text x="520" y="235" fill="#266748">Green: x² + y² ≤ 1</text>
+      <text x="520" y="275" fill="#93400a">Dashed box: |x|, |y| ≤ 1</text>
+      <text x="520" y="315">The point (1,1) is in the box</text>
+      <text x="520" y="340">but outside the disk.</text>
+    </g>
+  </g>
+</svg>

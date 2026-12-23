@@ -1,0 +1,137 @@
+# Case study: assigning workshop jobs
+
+A workshop wants to finish five independent jobs on two identical machines
+as early as possible. Each job must run on one machine without interruption.
+The estimated processing times are 8, 7, 6, 5, and 4 hours. These are
+illustrative estimates, not measured production data.
+
+The machines are available at time zero. We assume no setup times,
+maintenance, precedence requirements, release times, or machine-specific
+eligibility. Any order without idle time has the same completion time on a
+given machine under these assumptions. The measure to minimize is
+**makespan**: the time at which the last machine finishes its assigned jobs.
+
+## Formulate and compare
+
+Let $z_j=1$ if job $j$ is assigned to machine A and 0 if assigned to B; let
+$p_j$ be its duration and $T$ the makespan. The mixed-integer model is
+
+$$
+\begin{aligned}
+\text{minimize}\quad &T\\
+\text{subject to}\quad
+&\sum_j p_jz_j\leq T &&\text{(machine A)},\\
+&\sum_j p_j(1-z_j)\leq T &&\text{(machine B)},\\
+&z_j\in\{0,1\},\quad T\geq0.
+\end{aligned}
+$$
+
+A feasible first-come baseline assigns the first three listed jobs to A and
+the other two to B. Their loads are $8+7+6=21$ and $5+4=9$ hours, so the
+makespan is 21 hours.
+
+Instead, assign jobs of 8 and 7 hours to A and those of 6, 5, and 4 hours
+to B. Each machine has 15 hours of work; the makespan is 15. All five jobs
+are assigned exactly once, with no machine handling overlapping work if
+its jobs are run sequentially. The total workload is 30 hours, so at least
+one of two machines must work for at least 15 hours. This feasible plan
+attains that lower bound and is therefore optimal for this model.
+
+| Plan | Machine A load | Machine B load | Makespan |
+|---|---:|---:|---:|
+| Illustrative baseline | 21 | 9 | 21 |
+| Balanced assignment | 15 | 15 | 15 |
+
+The six-hour reduction compares the two plans under the *same* processing
+times and assumptions; it does not account for setup or delays.
+
+## Dynamic programming: reuse smaller decisions
+
+**Dynamic programming** solves overlapping subproblems and reuses their
+answers. For this particular two-machine problem with integer durations,
+let $R_k$ be the set of loads that machine A can achieve using only the
+first $k$ jobs. Start with $R_0=\{0\}$. For a job of duration $p_k$,
+
+$$
+R_k=R_{k-1}\cup\{s+p_k:s\in R_{k-1}\}.
+$$
+
+Each update either assigns that job to B or adds it to A. After all five
+jobs, choose a reachable $s$ minimizing $\max(s,30-s)$. For instance,
+$15\in R_5$ because jobs 8 and 7 can go to A, giving the optimum 15. To
+recover an assignment in general, record which choices produced each
+reachable load.
+
+With total integer duration $P$, a Boolean table takes $O(nP)$ time.
+This is **pseudo-polynomial**: $P$ can be large relative to the number
+of bits used to represent it. Rescaling fractional times to integers may
+enlarge the table, and rounding changes the problem. Extra deadlines or
+setups may require a richer state or a different method. This is a
+hand-worked alternative; the runnable example below does not implement it.
+See [MIT's algorithms lecture notes](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/)
+for dynamic programming fundamentals.
+
+## Constraint programming for richer schedules
+
+**Constraint programming** represents decisions using domains and
+constraints, then combines constraint propagation with search. For example,
+if a job takes 8 hours and must finish by hour 10, propagation can restrict
+its start to at most hour 2. Scheduling models can use interval variables,
+precedence rules, and non-overlap constraints rather than encoding every
+rule manually as linear inequalities.
+
+Constraint programming can find feasible schedules or optimize an objective;
+as with MILP, a time limit may leave a feasible solution without an
+optimality proof. [OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver)
+is one implementation. Its decision variables and constraints use integer
+arithmetic, so time and coefficients must be represented in appropriate
+integer units; scaling or rounding can affect the model. The current example
+uses a MILP and a genetic algorithm, not CP-SAT.
+
+## Solve and check
+
+The [heuristic scheduling example](../heuristics/genetic-scheduling.qmd)
+solves this same instance with a seeded genetic algorithm and with an exact
+HiGHS mixed-integer model. After setting up the Python environment, run:
+
+```sh
+uv run --locked --project examples/python python examples/python/heuristic_schedule.py
+```
+
+The [source](../../examples/python/heuristic_schedule.py) reports each
+assignment, machine loads, and makespan. The genetic algorithm is a search
+method, not a proof of optimality; compare its result with the exact
+solver's status and the independent 15-hour lower bound above. This example
+is currently Python-only. Different optimal assignments can be equivalent,
+including by swapping the machine labels.
+
+## Operational review
+
+If one machine is unavailable for the whole run, one machine must process
+all 30 hours of work, so the same assumptions imply a 30-hour makespan.
+This is a hand-calculated what-if, not an output of the two-machine program.
+A temporary outage would need its timing and duration modeled explicitly.
+
+Before deploying the balanced plan, confirm processing-time estimates,
+machine compatibility, setup and changeover times, and due dates. Record the
+assignment and per-machine sequence as well as the objective and solver
+status. If estimates are uncertain, test plausible changes rather than
+promising that every run will finish in 15 hours. For a cost-and-shortage
+allocation example, see [distributing limited stock](distribution.qmd).
+
+## Try it yourself
+
+1. What are the machine loads for assignments $(8,6,4)$ and $(7,5)$?
+2. Why is total workload divided by two a lower bound?
+3. If one machine cannot process the 8-hour job, does the balanced plan
+   remain valid automatically?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. The loads are 18 and 12 hours; the makespan is 18.
+2. The two machines must process 30 hours in total, so their larger load
+   cannot be less than the average of 15.
+3. No. The eligibility restriction must be included and the assignment
+   checked; swapping the machine labels may work in this particular case.
+:::

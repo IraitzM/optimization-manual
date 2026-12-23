@@ -1,0 +1,241 @@
+# Nonlinear optimization and local minima
+
+The [quadratic example](../quadratic/targets.qmd) had a convex objective: its
+unique minimum was also the best feasible solution. General nonlinear
+objectives can have several valleys. A method that improves a solution near
+its starting point may stop in one valley without finding the lowest one.
+
+## A function with two valleys
+
+Consider this unconstrained, one-variable problem:
+
+$$
+\min_{x \in \mathbb{R}} f(x) = (x^2-1)^2 + 0.1x.
+$$
+
+Without the $0.1x$ term, the two valleys at $x=-1$ and $x=1$ are equally
+deep. The added term tilts the function: the left valley becomes lower. This
+small example is not a business model; it isolates a behavior that also
+appears in more complicated models.
+
+![The function has a deeper left valley and a higher right valley, separated
+by a local maximum.](../../assets/figures/nonconvex-valleys.svg){#fig-local-minima fig-alt="A double-well curve with a global minimum near minus 1.012 and a higher local minimum near 0.987."}
+
+A **local minimum** is no worse than nearby points. A **global minimum** is
+no worse than every point in the domain. A global minimum is local, but a
+local minimum need not be global.
+
+## Gradients and stationary points
+
+The derivative is the one-dimensional version of a gradient. It tells us the
+local rate of change and provides a direction to decrease the objective. For
+this function,
+
+$$
+f'(x) = 4x(x^2-1)+0.1,
+\qquad
+f''(x) = 12x^2-4.
+$$
+
+An unconstrained differentiable local minimum at a finite point must have
+$f'(x)=0$. But a zero derivative is not sufficient: a stationary point can
+also be a maximum, or a saddle point in more than one dimension. The second
+derivative helps classify the stationary points in this example:
+
+| Approximate $x$ | $f(x)$ | Classification |
+|---:|---:|---|
+| -1.01227 | -0.10062 | Local minimum; also the global minimum here |
+| 0.02502 | 1.00125 | Local maximum |
+| 0.98726 | 0.09937 | Local minimum, not global |
+
+These are all three roots of $f'(x)=0$. Since $f(x)$ tends to infinity as
+$x$ tends to either infinity, comparing these stationary points establishes
+the global minimum *for this particular function*. A local optimizer's
+convergence alone does not provide that proof for an arbitrary nonconvex
+problem.
+
+## Compare starting points
+
+Run each example from $x=-1.5$ and $x=1.5$. With the locked versions, Julia's
+L-BFGS and Python's BFGS converge to the left and right minima respectively.
+The Rust POUNCE backend reaches the right minimum from $-1.5$ and the left
+from $1.5$. The methods use different steps and line searches; the side of
+zero where a run begins does not guarantee which minimum it reaches.
+
+All three runs report the start, final $x$, objective, and analytical
+derivative at that point. A small derivative is a useful check, not a proof
+that a stationary point is a minimum or that it is global. The Rust example
+also prints the solver's termination status.
+
+Julia and Python provide the analytical gradient above. Oximo's POUNCE
+backend uses finite-difference derivatives for this nonlinear expression with
+the selected stable-Rust configuration; the printed derivative is calculated
+separately for checking. Results and stopping details can vary by algorithm,
+version, and tolerance.
+
+## Methods for nonlinear problems
+
+For smooth unconstrained problems, a gradient identifies local rates of
+change. **Newton's method** also uses curvature information from the Hessian
+to construct a local approximation, but that approximation may be
+misleading far from the solution or when the Hessian is indefinite.
+**Quasi-Newton** methods such as BFGS approximate curvature from successive
+steps and gradients; L-BFGS stores a limited history to reduce memory use.
+They commonly combine a proposed direction with a line search. The Julia
+and Python examples below use L-BFGS and BFGS respectively.
+
+For smooth constrained problems, one family of methods is
+[interior-point optimization](../linear/fundamentals.qmd#interior-point-methods).
+For example, [Ipopt](https://coin-or.github.io/Ipopt/) is a COIN-OR
+solver that implements an interior-point line-search filter method for
+continuous nonlinear optimization, including suitable quadratic problems.
+Its functions should be twice continuously differentiable. Ipopt aims for
+a local solution and is not a mixed-integer solver; it does not generally
+certify a global optimum for a nonconvex problem. It is an additional
+reference here, **not** the solver used in the runnable examples below.
+
+Derivatives can be supplied analytically, obtained using automatic
+differentiation, or approximated numerically when a solver supports it.
+Their accuracy, scaling, and the choice of starting point affect numerical
+behavior. Inspect feasibility and stopping information as well as the
+objective.
+
+### Sequential quadratic programming and trust regions
+
+**Sequential quadratic programming** (SQP) repeatedly approximates the
+objective and constraints near the current point, then solves a quadratic
+subproblem to propose a step. It typically uses a quadratic model of the
+Lagrangian and linearized constraints. The subproblem is an approximation,
+not necessarily the original problem: algorithms need additional rules to
+choose and accept steps. For instance, SciPy offers SLSQP for suitable
+constrained problems. A successful local solve is not a global certificate
+for a nonconvex model.
+
+A **trust-region** method instead limits a proposed step to a region where
+its local approximation is expected to be useful. After comparing the
+actual improvement with the model's predicted improvement, it can accept
+or reject the step and adjust the region's size. Trust regions are a
+step-management strategy, not restricted to one problem class: there are
+both unconstrained and constrained variants. For constrained stationarity,
+see the [KKT example](../quadratic/targets.qmd#checking-a-boundary-solution-lagrange-multipliers-and-kkt).
+[SciPy's optimization documentation](https://docs.scipy.org/doc/scipy/reference/optimize.html)
+lists SLSQP and trust-region methods with their supported constraints.
+
+### When derivatives are unavailable
+
+**Derivative-free optimization** uses function evaluations without requiring
+the user to supply gradients. This can help when an objective is provided
+by a simulation, is nonsmooth, or has derivatives that are difficult to
+obtain reliably. Examples include Nelder--Mead and Powell's method. Despite
+its name, the Nelder--Mead simplex is not the LP simplex algorithm: it
+moves a set of candidate points in the parameter space.
+
+These methods may need many evaluations, especially in higher dimensions,
+and noise or expensive simulations can make comparisons difficult. Check
+whether the chosen implementation handles bounds or other constraints;
+derivative-free does not mean automatically constraint-aware or globally
+optimal. Compare evaluation budgets, repeat runs where appropriate, and
+validate feasibility. The existing runnable examples in this chapter use
+gradient-based local methods, not these alternatives.
+
+### Global optimization: solutions and bounds
+
+Trying several starting points can uncover different local solutions, but
+the best one found is only an **upper bound** on the global minimum of a
+minimization problem: it is the cost of a feasible candidate. A global
+optimality certificate also needs a valid **lower bound** on all feasible
+solutions.
+
+For illustration, restrict the function above to $x\in[-2,2]$. The feasible
+point $x=-1$ has objective $-0.1$, so the minimum is at most $-0.1$.
+Since $(x^2-1)^2\geq0$ and $0.1x\geq-0.2$ throughout the interval, its
+objective is at least $-0.2$. Hence $-0.2\leq f^\star\leq-0.1$. These
+are valid but not matching bounds; they do not prove that $x=-1$ is optimal.
+
+Some deterministic global solvers build lower-bounding relaxations over
+regions and use **spatial branch-and-bound** to split regions, update
+bounds, and discard regions that cannot improve the incumbent. Bounds,
+domain restrictions, numerical tolerances, and solver support matter.
+Such methods can be expensive, and a time limit may leave a nonzero gap.
+For example, [SCIP's documentation](https://www.scipopt.org/doc/html/WHATPROBLEMS.php)
+describes spatial branch-and-cut for supported mixed-integer nonlinear
+models. The programs in this chapter are local methods and do not provide
+that kind of global certificate.
+
+## Run the example
+
+First set up the environments from the
+[linear example](../linear/resource-allocation.qmd#implementations). The
+Julia and Python lockfiles include Optim.jl and SciPy. Commands below run from
+the repository root.
+
+::: {.panel-tabset}
+## Julia
+
+[Complete Optim.jl example](../../examples/julia/nonconvex_starts.jl), using
+L-BFGS and an analytical gradient:
+
+```julia
+julia --project=examples/julia examples/julia/nonconvex_starts.jl
+```
+
+## Python
+
+[Complete SciPy example](../../examples/python/nonconvex_starts.py), using
+BFGS and an analytical gradient:
+
+```sh
+uv run --locked --project examples/python python examples/python/nonconvex_starts.py
+```
+
+## Rust
+
+[Complete Oximo example](../../examples/rust/src/bin/nonconvex_starts.rs),
+using the local POUNCE backend:
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --features nonlinear --bin nonconvex_starts
+```
+
+The `nonlinear` feature enables the POUNCE dependencies; the existing HiGHS
+examples do not require it.
+:::
+
+Each program stops with an error if its optimizer does not report successful
+convergence. Even then, examine the objective and gradient, and compare
+multiple starts rather than equating a successful status with global
+optimality.
+
+## Stopping and constraints
+
+Local solvers may stop because a gradient, change in objective, or step size
+meets a tolerance; they may also stop early because of an iteration limit or
+numerical trouble. The exact criteria depend on the method. Check the status,
+reported point, objective, and derivative or other residuals.
+
+This example has no constraints. With constraints, feasibility must also be
+checked, and an optimum on a boundary can have a nonzero objective gradient.
+Choose an algorithm that supports the constraints and inspect its
+constraint-related optimality measures. More starting points can help discover
+other local solutions, but do not by themselves certify a global optimum.
+
+## Try it yourself
+
+1. What is $f'(0)$? Is $x=0$ a stationary point?
+2. Remove the $0.1x$ term. What are the global minima?
+3. Try another starting point with one of the optimizers. Compare the final
+   objective and derivative, not only the final position.
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. $f'(0)=0.1$, so zero is not stationary.
+2. $x=-1$ and $x=1$ both attain objective 0, the smallest possible value of
+   the squared expression.
+3. Results depend on the method and starting point; a small derivative alone
+   is not proof of a global minimum.
+:::
+
+Continue with [integer decisions](../integer/setup.qmd), or explore the
+[SciPy optimization tutorial](https://docs.scipy.org/doc/scipy/tutorial/optimize.html)
+and [Optim.jl documentation](https://julianlsolvers.github.io/Optim.jl/stable/user/minimization/).

@@ -1,0 +1,216 @@
+# Resource allocation
+
+A workshop makes products A and B. Each unit earns profit and uses limited
+labor and material. How many units should it make to maximize profit?
+
+| Per unit | Profit | Labor | Material |
+|---|---:|---:|---:|
+| A | 3 | 2 | 1 |
+| B | 2 | 1 | 2 |
+
+There are 10 labor units and 8 material units available. Production quantities
+may be fractional. Profit and resources are measured in consistent units.
+We assume every unit produced can be sold at the stated profit, and there are
+no other costs or limits. Later integer models can remove the fractional
+quantity assumption.
+
+## Formulation
+
+Let $x$ and $y$ be the quantities of A and B. We maximize
+
+$$
+3x + 2y
+$$
+
+subject to
+
+$$
+\begin{aligned}
+2x + y &\leq 10 && \text{(labor)},\\
+x + 2y &\leq 8 && \text{(material)},\\
+x, y &\geq 0.
+\end{aligned}
+$$
+
+The objective and constraints are linear, and the variables are continuous:
+this is a linear program. Notice how the material limit changes the previous
+labor-only model: producing 10 units of B would use 20 units of material, so
+that plan is no longer feasible.
+
+## Find and check the solution
+
+In this two-variable example, the corners of the feasible region are easy to
+calculate. Each satisfies both resource limits and the nonnegativity bounds:
+
+| A ($x$) | B ($y$) | Labor used | Material used | Profit |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 10 | 5 | 15 |
+| 4 | 2 | 10 | 8 | 16 |
+| 0 | 4 | 4 | 8 | 8 |
+
+The resource constraints meet at $(4,2)$, where both resources are fully
+used and profit is 16. To see why no other feasible point can do better,
+multiply the labor constraint by $4/3$ and the material constraint by $1/3$.
+Adding them gives
+
+$$
+3x + 2y \leq \frac{4}{3}(10) + \frac{1}{3}(8) = 16.
+$$
+
+This is an upper bound on the profit of *every* feasible plan, and $(4,2)$
+attains it. Thus the solution is optimal. A solver performs the search and
+checks numerically rather than needing us to enumerate corners by hand.
+
+![Parallel objective lines for profits 8, 12, and 16 move toward increasing
+profit across the feasible region. The profit-16 line touches it at the
+optimal point.](../../assets/figures/linear-objective-lines.svg){#fig-linear-objective-lines fig-alt="Feasible production polygon and parallel profit lines at 8, 12 and 16, with the maximum line touching the polygon at four units of A and two of B."}
+
+Each line represents all combinations with the same profit. Moving it in the
+arrow's direction increases profit; at 16 it reaches its last feasible point.
+The [plotting script](../../examples/python/plot_examples.py) regenerates
+this figure using the Python solution.
+
+## LP duality and complementary slackness
+
+The upper-bound calculation has a systematic interpretation. Assign
+nonnegative values $u$ and $v$ to one unit of labor and material. To
+ensure their combined value covers the profit from either product, require
+$2u+v\geq3$ and $u+2v\geq2$. The **dual** of this maximization LP is
+
+$$
+\begin{aligned}
+\text{minimize}\quad &10u+8v\\
+\text{subject to}\quad &2u+v\geq3,\\
+&u+2v\geq2,\\
+&u,v\geq0.
+\end{aligned}
+$$
+
+For any primal-feasible $(x,y)$ and dual-feasible $(u,v)$, profit is at
+most $10u+8v$. This is **weak duality**. Here $(u,v)=(4/3,1/3)$ is
+dual-feasible with value 16, matching the primal solution's profit. The
+matching bounds certify both are optimal. More generally, an LP with a
+finite optimum has a matching dual optimum: **strong duality**.
+
+**Complementary slackness** relates optimal primal and dual solutions:
+each resource price times its unused resource is zero, and each production
+quantity times the excess of its resource-value cost over its profit is
+zero. Here both resources are fully used and both product inequalities
+hold with equality. A binding resource can nevertheless have zero price;
+binding alone does not establish a positive marginal value.
+
+The values $u,v$ correspond to the shadow prices discussed below for this
+model and range of changes. Dual sign conventions depend on how the primal
+and its constraints are written; mixed-integer solver results should not
+be interpreted as having the same LP shadow prices. See also
+[MOSEK's introduction to LP duality](https://docs.mosek.com/modeling-cookbook/linear.html#duality-in-linear-optimization).
+
+## Implementations
+
+Each implementation expresses this same model and uses HiGHS. It checks the
+solver status before reporting the quantities and profit. The fragments below
+show the model declarations; follow the source links for the complete runnable
+programs, including imports and result checks.
+
+::: {.panel-tabset}
+## Julia
+
+[JuMP implementation](../../examples/julia/resource_allocation.jl).
+JuMP expresses the model and delegates solving to HiGHS.
+
+```julia
+@variable(model, x >= 0)
+@variable(model, y >= 0)
+@constraint(model, 2x + y <= 10)
+@constraint(model, x + 2y <= 8)
+@objective(model, Max, 3x + 2y)
+```
+
+With Julia 1.13 or later, from the repository root:
+
+```sh
+julia --project=examples/julia -e 'using Pkg; Pkg.instantiate()'
+julia --project=examples/julia examples/julia/resource_allocation.jl
+```
+
+## Python
+
+[Pyomo implementation](../../examples/python/resource_allocation.py).
+Pyomo expresses the model and uses the `highspy` HiGHS interface.
+
+```python
+model.x = Var(domain=NonNegativeReals)
+model.y = Var(domain=NonNegativeReals)
+model.labor = Constraint(expr=2 * model.x + model.y <= 10)
+model.material = Constraint(expr=model.x + 2 * model.y <= 8)
+model.profit = Objective(expr=3 * model.x + 2 * model.y, sense=maximize)
+```
+
+With Python 3.10 or later and [uv](https://docs.astral.sh/uv/):
+
+```sh
+uv sync --locked --project examples/python
+uv run --locked --project examples/python python examples/python/resource_allocation.py
+```
+
+## Rust
+
+[Oximo implementation](../../examples/rust/src/main.rs).
+Oximo's HiGHS feature compiles the solver backend and requires Rust, Cargo,
+CMake, a C/C++ compiler, and libclang.
+
+```rust
+variable!(model, x >= 0.0);
+variable!(model, y >= 0.0);
+constraint!(model, labor, 2.0 * x + y <= 10.0);
+constraint!(model, material, x + 2.0 * y <= 8.0);
+objective!(model, Max, 3.0 * x + 2.0 * y);
+```
+
+```sh
+cargo run --manifest-path examples/rust/Cargo.toml --locked
+```
+:::
+
+The source files and dependency manifests are available in the
+[repository](https://github.com/IraitzM/optimization-manual).
+
+## What is an extra resource worth?
+
+At the optimum, neither resource has any **slack**: labor slack is
+$10-(2x+y)=0$, and material slack is $8-(x+2y)=0$. Both limits are binding.
+This alone does not tell us how much an extra unit is worth.
+
+If we increase labor from 10 to 11 while keeping material at 8, the new
+optimum is $(14/3,5/3)$ with profit $52/3$, an increase of $4/3$. Increasing
+material from 8 to 9 instead, with labor fixed at 10, yields $(11/3,8/3)$ and
+profit $49/3$, an increase of $1/3$. These marginal values are examples of
+**shadow prices** for the resource limits.
+
+They are useful locally, not promises for unlimited changes: eventually a
+different constraint or variable bound may determine the solution. A resource
+is worth buying only if its benefit exceeds its cost and the underlying
+assumptions still hold. Solvers may use different sign conventions when
+reporting dual values; check their documentation. For more, see
+[JuMP's sensitivity tutorial](https://jump.dev/JuMP.jl/stable/tutorials/linear/lp_sensitivity/).
+
+## Try it yourself
+
+1. Increase available material from 8 to 10. Does the optimal mix change?
+2. Reduce available labor to 0. What is the optimal production plan?
+3. If partial products cannot be made, which variable domains should change?
+   Would rounding a continuous solution always preserve feasibility?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. The optimum becomes $(10/3,10/3)$, with profit $50/3$.
+2. Both quantities must be zero because they both consume labor.
+3. Require integer quantities. Rounding can violate a constraint: for example,
+   rounding $(10/3,10/3)$ upward to $(4,4)$ uses 12 labor units, more than the
+   available 10.
+:::
+
+Next, explore a [quadratic objective](../quadratic/targets.qmd), then return
+to the workshop with [integer decisions](../integer/setup.qmd).

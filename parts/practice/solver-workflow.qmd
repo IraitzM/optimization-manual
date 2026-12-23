@@ -1,0 +1,125 @@
+# Solving in practice
+
+A solver result is the start of a decision review, not the end. Use this
+workflow to choose an appropriate method, diagnose failures, and check that
+the reported plan actually answers the question you intended to ask.
+
+## 1. Match the method to the model
+
+Identify the variable domains and the structure of the objective and
+constraints *before* selecting a solver.
+
+| Model structure | Starting point in this book | Important qualification |
+|---|---|---|
+| Continuous linear program | HiGHS with JuMP, Pyomo, or Oximo | Check feasibility and whether an optimum is bounded. |
+| Convex quadratic program with linear constraints | [Quadratic targets](../quadratic/targets.qmd) | Verify that the solver supports the objective and constraints. |
+| Second-order cone constraints | [Second-order cones](../quadratic/second-order-cones.qmd) | Choose a solver and interface that support the required cones. |
+| Linear model with integer decisions | [Setup decisions](../integer/setup.qmd) | A feasible plan and a proof of optimality are different. |
+| General nonlinear model | [Nonlinear local minima](../nonlinear/local-minima.qmd) | A local solver may find different answers from different starts. |
+| Semidefinite constraints | [Network connectivity](../sdp/network-connectivity.qmd) | Use an SDP-capable backend; HiGHS is not one. |
+| Black-box or multi-objective search | [Heuristics](../heuristics/genetic-scheduling.qmd) and [trade-offs](../multiobjective/energy-mix.qmd) | A finite search budget generally does not prove global optimality or a complete Pareto front. |
+
+A modeling package and a solver are not the same thing. Check the
+capabilities of the specific backend and interface, including supported
+variable domains, constraint types, licenses, and platform requirements.
+For method intuition, see [simplex and interior-point methods](../linear/fundamentals.qmd#simplex-moving-between-basic-solutions),
+[quadratic programming methods](../quadratic/targets.qmd#how-quadratic-programs-are-solved),
+and [branch-and-bound](../integer/setup.qmd#branch-and-bound-and-branch-and-cut).
+
+## 2. Read the termination status first
+
+Status names and available details differ between interfaces. The following
+are interpretations, not a substitute for the backend's documentation:
+
+| Outcome | What to do |
+|---|---|
+| Optimal | Inspect the returned solution and residuals. For a solver that certifies global optimality, the result is optimal within its tolerances; a local nonlinear optimum has a weaker meaning. |
+| Feasible, but time or iteration limit reached | Check that an incumbent solution actually exists and is feasible. It is not necessarily optimal; report any bound and gap. |
+| Infeasible | Review data, units, bounds, and conflicting constraints. Do not read nonexistent solution values. |
+| Unbounded | Check for missing bounds, wrong signs, or an unintended objective. An unbounded objective is not an achievable finite optimum. |
+| Infeasible **or** unbounded | The solver has not distinguished the two. Follow its diagnostic guidance before deciding which applies. |
+| Numerical error, interruption, or other failure | Inspect the solver log and status details; do not silently treat the result as a valid plan. |
+
+For a **minimization** MIP, a feasible incumbent gives an upper bound on the
+optimal cost; the solver's valid global bound gives a lower bound. For
+maximization, the directions reverse. The gap measures the remaining
+distance between these bounds; implementations differ in how they normalize
+relative gaps, especially near zero. Report the definition, the incumbent,
+and the bound rather than calling a time-limited plan optimal.
+
+## 3. Recalculate in the original units
+
+Independently recompute the objective, each constraint's left- and
+right-hand sides, and variable bounds. For $a^\mathsf{T}x\leq b$, the
+violation is $\max(0,a^\mathsf{T}x-b)$; an equality uses the absolute
+residual. Check integer variables against their nearest integer, but do not
+blindly round and assume the resulting plan is feasible: recheck every
+constraint after any rounding or operational adjustment.
+
+Numerical solvers use tolerances. For example, an application might accept a
+constraint residual only if it is at most
+$\varepsilon_\text{abs}+\varepsilon_\text{rel}s$, where $s$ is a relevant
+scale in the constraint's original units. Choose and document tolerances
+appropriate to the application, and account for solver settings and units;
+there is no universal safe threshold. Check nonnegativity, integrality, and
+matrix eigenvalues where applicable as well as the objective.
+
+## 4. Diagnose before changing the problem
+
+For an infeasible model, inspect the input data and model exported or printed
+by the modeling package. Check sums, indices, default bounds, inequality
+directions, and units. Try a tiny instance with a known feasible solution.
+If supported, an irreducible infeasible subsystem or conflict can point to
+constraints that cannot all hold together; it need not identify the only
+conflict or the smallest one. Carefully chosen slack variables can quantify
+violations, but allowing them changes the model and does not make the
+original problem feasible.
+
+For unboundedness, look for a variable that can improve the objective
+indefinitely because of a missing bound, sign error, or missing constraint.
+When the status is ambiguous, consult the solver's diagnostic options rather
+than assuming either outcome. The
+[JuMP debugging guide](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/debugging/)
+shows these techniques in practice.
+
+## 5. Scale, repeat, and communicate
+
+Use consistent units and avoid unnecessarily extreme coefficient ranges.
+For example, converting quantities from grams to tonnes requires converting
+*all* corresponding capacities, costs, and reporting units consistently.
+Scaling can improve numerical behavior, but it does not fix a wrong model;
+always validate the final answer against the original data. See the
+[numerical scaling guide](https://docs.gurobi.com/projects/optimizer/en/current/concepts/numericguide/tolerances_scaling.html)
+for further discussion.
+
+Record the input data and its source, model assumptions, solver and version,
+options, stopping criteria, and any random seed. A seed helps reproduce a
+heuristic run, but does not guarantee identical results across platforms or
+versions. Test important input changes and, where possible, compare against
+an independent baseline or hand calculation.
+
+A useful decision report includes the proposed plan, objective components,
+constraint usage and violations, status and bound where available, and
+important omissions. Distinguish a result that is optimal **for the model**
+from a recommendation that is acceptable operationally.
+
+## Try it yourself
+
+1. A minimization MIP stops with a feasible cost of 105 and a valid lower
+   bound of 100. What can you conclude?
+2. A returned plan exceeds a 10-tonne capacity by 0.000001 tonnes. Is it
+   automatically usable?
+3. If an infeasible model becomes feasible after adding shortage variables,
+   was the original model feasible?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. The optimum lies between 100 and 105, assuming both bounds are valid.
+   The plan has not been proven optimal.
+2. No. Compare the residual with documented application and solver
+   tolerances, then verify the operational consequences.
+3. No. The modified model allows violations the original model prohibited.
+:::
+
+Apply the workflow to the [distribution case study](../cases/distribution.qmd).

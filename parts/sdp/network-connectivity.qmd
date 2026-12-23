@@ -1,0 +1,187 @@
+# Semidefinite programming: network connectivity
+
+Some optimization constraints concern an entire matrix rather than one
+number. A **semidefinite program** (SDP) optimizes a linear objective subject
+to affine constraints, including matrices constrained to be positive
+semidefinite. SDPs are convex, but can be much more expensive than linear
+programs as matrix size grows.
+
+## Positive semidefinite matrices
+
+A real symmetric matrix $M$ is positive semidefinite, written $M\succeq 0$,
+if $z^\mathsf{T}Mz\geq 0$ for every vector $z$. Equivalently, all of its
+eigenvalues are nonnegative. It is not enough for every entry to be
+nonnegative. For example, $\begin{bmatrix}1&2\\2&1\end{bmatrix}$ has a
+negative eigenvalue.
+
+A constraint such as $M(x)=M_0+x_1M_1+\cdots+x_nM_n\succeq 0$ is a
+**linear matrix inequality**: its entries are affine in the decisions.
+This is different from requiring each entry to be nonnegative.
+
+## A three-node network
+
+There is already an edge of weight 1 between nodes 1 and 2. We can add
+nonnegative weights $x$ on edge 1--3 and $y$ on edge 2--3, with budget
+$x+y\leq 1$. For this weighted, undirected graph, the Laplacian is
+
+$$
+L(x,y)=\begin{bmatrix}
+1+x & -1 & -x\\
+-1 & 1+y & -y\\
+-x & -y & x+y
+\end{bmatrix}.
+$$
+
+The smallest eigenvalue is zero, with eigenvector $\mathbf{1}$.
+The second-smallest eigenvalue $\lambda_2(L)$ is the **algebraic
+connectivity**. It is positive exactly when this graph is connected.
+To maximize it, introduce a lower bound $t$ and solve
+
+$$
+\begin{aligned}
+\text{maximize}\quad &t\\
+\text{subject to}\quad &x,y\geq 0,\quad x+y\leq 1,\\
+&L(x,y)-t\left(I-\frac{\mathbf{1}\mathbf{1}^{\mathsf T}}{3}\right)
+\succeq 0.
+\end{aligned}
+$$
+
+The projection removes the constant-vector direction, so the matrix
+constraint bounds the Laplacian on the subspace orthogonal to $\mathbf{1}$.
+The entries depend affinely on $x$, $y$, and $t$, making this an SDP.
+
+The answer is $x=y=0.5$, $t=1.5$. To check the upper bound without relying
+on the solver, use $z=(1,1,-2)^\mathsf{T}$: the matrix inequality requires
+$z^\mathsf{T}Lz\geq t z^\mathsf{T}z$, hence
+$t\leq 3(x+y)/2\leq 1.5$. At $x=y=0.5$ the eigenvalues of $L$ are
+$0$, $1.5$, and $2.5$, so the bound is attained.
+
+Higher algebraic connectivity can be a useful proxy for connectivity and
+robustness, but does **not** guarantee performance under every edge or node
+failure. Actual resilience depends on the failure model, traffic, capacities,
+and other assumptions.
+
+## How an SDP solver works
+
+An SDP is a **conic optimization** problem: its matrix inequality requires
+an affine expression to lie in the cone of positive semidefinite matrices.
+The conic [interior-point](../linear/fundamentals.qmd#interior-point-methods)
+approach extends the idea of approaching a boundary through an interior to
+matrix cones. Primal-dual methods work toward both a feasible primal
+solution and a feasible dual solution, using their objective gap and
+residuals to assess progress.
+
+[Clarabel](https://clarabel.org/stable/), used below, is a conic
+interior-point solver with a homogeneous embedding. It supports SDPs as
+well as other convex cones. A solver may report infeasibility or numerical
+difficulties instead of an optimum; check its status and residuals. The
+matrix operations required by SDP methods can become expensive as the
+problem grows, so solver choice, sparsity, and accuracy requirements matter.
+The examples use the solver's default settings, not a manually implemented
+interior-point algorithm.
+
+Another conic solver is [MOSEK](https://docs.mosek.com/modeling-cookbook/sdo.html),
+which also documents semidefinite modeling. It requires a license, including
+for eligible [academic use](https://www.mosek.com/products/academic-licenses/).
+MOSEK is an optional alternative for further study; the runnable examples
+below use Clarabel and have not been configured or tested with MOSEK.
+
+## Solve and check
+
+The examples use the equivalent $2\times2$ matrix obtained by restricting
+the inequality to an orthonormal basis of the subspace perpendicular to
+$\mathbf{1}$:
+
+$$
+\begin{bmatrix}
+2+(x+y)/2-t & \sqrt{3}(x-y)/2\\
+\sqrt{3}(x-y)/2 & 3(x+y)/2-t
+\end{bmatrix}\succeq 0.
+$$
+
+This removes a redundant zero eigenvalue. The examples report $x$, $y$, the
+solver's bound $t$, and the independently calculated connectivity. Check the
+budget and that $\lambda_2(L)-t$ is nonnegative **within numerical
+tolerance**. Small negative residuals can arise from floating-point
+arithmetic; an optimal status alone is not a substitute for checking.
+
+After setting up the environments in the
+[linear example](../linear/resource-allocation.qmd#implementations), run:
+
+::: {.panel-tabset}
+## Julia
+
+[JuMP and Clarabel](../../examples/julia/network_sdp.jl):
+
+```sh
+julia --project=examples/julia examples/julia/network_sdp.jl
+```
+
+## Python
+
+[CVXPY and Clarabel](../../examples/python/network_sdp.py):
+
+```sh
+uv run --locked --project examples/python python examples/python/network_sdp.py
+```
+
+## Rust
+
+[Oximo and Clarabel](../../examples/rust/src/bin/network_sdp.rs):
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --features sdp --bin network_sdp
+```
+
+The optional `sdp` feature selects OpenBLAS for the SDP backend; building it
+requires C and Fortran compilers and may download and build OpenBLAS.
+HiGHS, used in earlier examples, is not the SDP solver here.
+:::
+
+## A connection to quantum entanglement
+
+A bipartite quantum state is represented by a density matrix $\rho$: a
+positive semidefinite Hermitian matrix with trace 1. Every separable state
+also has a positive semidefinite **partial transpose** $\rho^{T_B}$. Thus,
+a negative eigenvalue of $\rho^{T_B}$ certifies entanglement.
+
+For the two-qubit Bell state $(|00\rangle+|11\rangle)/\sqrt{2}$,
+
+$$
+\rho^{T_B}=\frac12\begin{bmatrix}
+1&0&0&0\\0&0&1&0\\0&1&0&0\\0&0&0&1
+\end{bmatrix},
+$$
+
+whose eigenvalues are $1/2,1/2,1/2,-1/2$: the state is entangled. A
+positive partial transpose (PPT) is necessary for separability, but is
+not sufficient in general. It is sufficient for bipartite $2\times2$
+and $2\times3$ systems.
+
+The matrix constraints $\sigma\succeq0$, $\sigma^{T_B}\succeq0$, and
+$\operatorname{tr}(\sigma)=1$ describe a convex set containing the
+separable states. Optimizing a linear observable over this larger PPT set
+is an SDP relaxation and yields a bound, not a general separability test.
+For quantum background see the
+[Quantum Computing Handbook](https://iraitzm.github.io/qc-handbook/) and
+[Watrous's textbook](https://cs.uwaterloo.ca/~watrous/TQI/).
+
+## Try it yourself
+
+1. What happens to connectivity when $x=y=0$?
+2. Why does the vector $(1,1,-2)$ give an upper bound on $t$?
+3. If a state is PPT, can you conclude it is separable in every dimension?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. Node 3 is isolated, so the algebraic connectivity is zero.
+2. It is orthogonal to $\mathbf{1}$ and must satisfy the PSD inequality;
+   the budget then bounds its Rayleigh quotient by 1.5.
+3. No. PPT is necessary but, outside special low-dimensional cases,
+   not sufficient.
+:::
+
+See [Growing Well-Connected Graphs](https://web.stanford.edu/~boyd/papers/growing_fast_graphs.html)
+for larger network-design formulations, including discrete edge choices
+and relaxations.

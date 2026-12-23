@@ -1,0 +1,139 @@
+# Linear programming
+
+A **linear program** (LP) optimizes a linear objective subject to linear
+constraints. This chapter considers continuous variables: a quantity may take
+any real value within its bounds, including fractional values.
+
+## What makes a model linear?
+
+In the workshop example, $3x + 2y$ is linear in the decision variables:
+each coefficient is fixed, and the variables are added rather than multiplied
+together. The labor constraint $2x + y \leq 10$ has the same structure.
+Constraints can also use $\geq$ or $=$, and variables can have lower or
+upper bounds.
+
+Expressions such as $x^2$ or $xy$ are not linear in $x$ and $y$. A product
+of a fixed parameter and a variable, such as $2x$, *is* linear. Adding a fixed
+constant does not change whether an objective or constraint can be modeled as
+an LP.
+
+An LP can be written compactly as
+
+$$
+\begin{aligned}
+\text{maximize}\quad & c^\mathsf{T}x \\
+\text{subject to}\quad & Ax \leq b,\\
+& x \geq 0.
+\end{aligned}
+$$
+
+Here $x$ is a vector of decisions, $c$ contains objective coefficients,
+$A$ contains constraint coefficients, and $b$ contains limits. This is one
+common form, not a restriction: LPs can minimize, include equalities and
+greater-than constraints, and give variables different bounds.
+
+## The feasible region
+
+Each constraint removes choices that cannot be used. Together, the constraints
+and domains form the **feasible region**. In two dimensions, a linear
+inequality describes a half-plane: for $2x+y \leq 10$, points on or below
+the line $2x+y=10$ satisfy the labor limit. Nonnegativity keeps the points
+in the first quadrant.
+
+With more variables, we cannot draw the region as easily, but the idea is the
+same. A linear objective assigns a value to each feasible point. If an optimal
+solution exists, a solver searches for one of the best feasible points. Some
+models have several optimal solutions.
+
+## What can a solver report?
+
+The solver's status is part of the answer:
+
+| Outcome | Meaning |
+|---|---|
+| Optimal | A solution has been found and optimality established to the solver's tolerances. |
+| Infeasible | The constraints and domains cannot all be satisfied at once. |
+| Unbounded | The objective can improve without limit while remaining feasible. |
+| Stopped early | A time or iteration limit, numerical difficulty, or another interruption prevented the solver from establishing the requested result. |
+
+For example, $x \geq 2$ and $x \leq 1$ are incompatible. Conversely,
+maximizing $x$ subject only to $x \geq 0$ is unbounded. A stopped solver may
+or may not have a feasible candidate; inspect both the termination and
+solution status rather than assuming it found an optimum.
+
+Solvers use floating-point arithmetic, so values such as a tiny negative
+number near zero can be within tolerance. Check residuals in the problem's
+units and investigate larger violations instead of relying on rounded output.
+
+## Simplex: moving between basic solutions
+
+The **simplex method** works with *bases*, which represent basic solutions
+of a linear program. In the familiar two-dimensional picture, a basic
+feasible solution typically corresponds to a corner of the feasible region.
+Primal simplex changes the basis by **pivoting**, seeking a better objective
+while maintaining primal feasibility. The picture is an intuition rather
+than a complete description: degeneracy can produce pivots with no objective
+improvement, and not every feasible region has corners.
+
+For the [resource-allocation model](resource-allocation.qmd), one possible
+path between feasible corners is:
+
+| Allocation $(x,y)$ | Profit | Interpretation |
+|---|---:|---|
+| $(0,0)$ | 0 | Produce nothing. |
+| $(5,0)$ | 15 | Labor is fully used. |
+| $(4,2)$ | 16 | Labor and material are both fully used. |
+
+![The feasible region is a polygon. An illustrative simplex path goes from
+$(0,0)$ to $(5,0)$ to $(4,2)$; a separate dashed path approaches the optimum
+through the interior.](../../assets/figures/simplex-and-interior.svg){#fig-simplex-geometry fig-alt="Feasible polygon with simplex path through three corners and a schematic interior path to the same optimum."}
+
+The blue path follows constraint boundaries between corners; the orange
+path illustrates an approach through the interior. Neither is a trace of a
+particular solver run.
+
+This illustrates the geometry; the exact pivots used by a solver depend on
+its formulation, preprocessing, and pivot rules. Dual simplex instead
+maintains dual feasibility while working toward primal feasibility. A
+simplex solver can also determine that an LP is infeasible or unbounded;
+not every model has a finite optimum.
+
+## Interior-point methods
+
+An **interior-point method** takes a different approach from moving between
+corners. A common idea is to approach the constraints' boundaries gradually
+using a *barrier*. For a minimization problem with inequalities
+$a_i^\mathsf{T}x\leq b_i$, write $s_i=b_i-a_i^\mathsf{T}x$ for their
+slacks. A simplified logarithmic barrier subproblem is
+
+$$
+\min_x \quad f(x)-\mu\sum_i\log(s_i),\qquad s_i>0,\quad\mu>0.
+$$
+
+The barrier becomes large as a slack approaches zero. Reducing $\mu$
+lets the solution approach a boundary when that is where the optimum lies.
+Any relevant variable bounds also need to be accounted for. This is a
+simplified picture: practical primal-dual methods handle equalities and
+other constraints, and do not all require a strictly feasible starting
+point for the original problem. Problems without a strict interior require
+special treatment.
+
+Interior-point methods also apply to suitable
+[quadratic](../quadratic/targets.qmd#how-quadratic-programs-are-solved)
+and [nonlinear](../nonlinear/local-minima.qmd#methods-for-nonlinear-problems)
+problems. Their guarantees depend on convexity, assumptions, and the
+specific solver, not just the name of the method.
+
+## From model to solver
+
+The **algorithm** is the method; a **solver** is software implementing
+one or more methods. For LPs, [HiGHS](https://ergo-code.github.io/HiGHS/stable/solvers/)
+provides simplex and interior-point algorithms among other options.
+[COIN-OR](https://www.coin-or.org/) is an open-source optimization
+community, not one algorithm: its [Clp solver](https://github.com/coin-or/Clp)
+is an LP solver, while its Ipopt and Cbc projects address other problem
+classes. The examples use HiGHS without explicitly selecting a particular LP
+algorithm; inspect its options and logs to see what a particular run uses.
+
+In the [next chapter](resource-allocation.qmd), we add a second resource to
+the workshop, compare feasible plans, and solve the same LP in three languages.

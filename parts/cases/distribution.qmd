@@ -1,0 +1,205 @@
+# Case study: distributing limited stock
+
+A retailer must allocate stock from two warehouses to three stores. Transport
+costs differ by route, and an unserved tonne has a cost that depends on the
+store. We will formulate the decision, compare it with a feasible baseline,
+check a solver's answer, and examine a capacity disruption.
+
+The numbers are **illustrative**, not real estimates. Quantities are in
+tonnes and costs in currency units per tonne. We assume stock can be divided,
+each route is available without a fixed charge or separate capacity, and
+shipping costs are linear. Demand and capacity are known for each solve;
+shortage incurs the listed penalty, not a hard service guarantee.
+
+## Data and decision
+
+| Warehouse | Available tonnes, normal | North cost | Central cost | South cost |
+|---|---:|---:|---:|---:|
+| A | 8 | 1 | 3 | 6 |
+| B | 7 | 5 | 2 | 1 |
+
+| Store | Demand, tonnes | Penalty per unserved tonne |
+|---|---:|---:|
+| North | 4 | 20 |
+| Central | 6 | 12 |
+| South | 5 | 8 |
+
+The data are included in each example program. Before using real data, check
+the units, route availability, nonnegative capacities and demands, cost
+estimates, and whether the penalty represents the consequences of shortage.
+The optimization does not determine the right penalty or fairness policy.
+
+Let $x_{ij}\geq0$ be tonnes sent from warehouse $i$ to store $j$, and
+$u_j\geq0$ be unmet demand. With capacity $s_i$, demand $d_j$, transport
+cost $c_{ij}$, and penalty $h_j$, solve
+
+$$
+\begin{aligned}
+\text{minimize}\quad &\sum_{i,j}c_{ij}x_{ij}+\sum_j h_j u_j\\
+\text{subject to}\quad
+&\sum_j x_{ij}\leq s_i &&\text{for each warehouse }i,\\
+&\sum_i x_{ij}+u_j=d_j &&\text{for each store }j,\\
+&x_{ij},u_j\geq0.
+\end{aligned}
+$$
+
+Shortage keeps this model feasible when total capacity is insufficient.
+That is a modeling decision: a required minimum service level would need an
+additional constraint. Low penalties could even make shortage preferable
+when stock is available.
+
+## Recognize a network-flow model
+
+The same allocation can be represented as a **minimum-cost flow** network.
+Give a source node a supply of 15 tonnes, and give the north, central, and
+south store nodes demands of 4, 6, and 5 tonnes. Add arcs from the source
+to warehouses A and B, with capacities equal to their available stock and
+zero cost. Add warehouse-to-store arcs with the transport costs above.
+Finally, add source-to-store arcs with costs equal to the respective
+shortage penalties; their flows represent unmet demand, not actual delivery.
+
+Flow conservation requires inflow to equal outflow at each warehouse and
+requires each store's total inflow, including shortage, to equal its
+demand. A warehouse may leave stock unused because its source arc has a
+capacity, not a required flow. Thus this network represents the stated
+model in both capacity scenarios. General min-cost flow algorithms exploit
+network structure and can be preferable to a general-purpose LP solver;
+performance depends on the instance.
+
+With integral supplies and capacities, a standard feasible min-cost flow
+problem with a finite optimum has an integral optimal flow. This property
+does not automatically hold after adding fixed charges, arbitrary side
+constraints, or other features outside the standard network formulation.
+The [OR-Tools min-cost flow guide](https://developers.google.com/optimization/flow/mincostflow)
+shows a specialized solver. The runnable programs below instead use a
+general LP formulation with HiGHS.
+
+## Compare and validate the normal plan
+
+An illustrative existing feasible plan ships A's stock as $(4,1,3)$ tonnes
+to north, central, and south, and B's as $(0,5,2)$. It serves all demand,
+uses 8 tonnes from A and 7 from B, and costs
+$4+3+18+10+2=37$.
+
+The optimized normal plan is:
+
+| Warehouse | North | Central | South | Total shipped |
+|---|---:|---:|---:|---:|
+| A | 4 | 4 | 0 | 8 |
+| B | 0 | 2 | 5 | 7 |
+| Unmet demand | 0 | 0 | 0 | 0 |
+
+Check the original constraints: warehouse totals are within 8 and 7 tonnes,
+and store receipts are 4, 6, and 5 tonnes. All quantities are nonnegative.
+The transport cost is $4(1)+4(3)+2(2)+5(1)=25$ and there is no shortage
+penalty. The cost is 12 less than the illustrated baseline **under the same
+data and assumptions**; it is not a forecast of savings in a real network.
+
+## Examine a disruption
+
+Now suppose A has only 7 tonnes; B still has 7. Total stock is 14 against
+demand of 15, so at least one tonne must be unserved. Re-solving *after the
+reduced capacity is known* gives:
+
+| Warehouse | North | Central | South | Total shipped |
+|---|---:|---:|---:|---:|
+| A | 4 | 3 | 0 | 7 |
+| B | 0 | 3 | 4 | 7 |
+| Unmet demand | 0 | 0 | 1 | 1 |
+
+Shipping costs $4+9+6+4=23$; the one-tonne south shortage adds 8, for
+a total of 31. This assignment follows the stated costs and penalties; it
+does not establish that south *should* receive the shortage. Discuss service
+requirements with stakeholders and test alternative penalties before using
+the model. The normal plan is not feasible with A's reduced capacity, so
+comparing its 25 directly as though it were a valid disruption plan would be
+misleading.
+
+This is a deterministic **what-if** comparison, not a stochastic policy:
+each scenario is optimized with its own capacity known. For decisions made
+before uncertainty is resolved, see
+[production under uncertain demand](../uncertainty/two-stage.qmd).
+
+![Optimal shipments in the normal and disrupted cases. Only positive
+shipments are drawn; the disrupted case has one tonne of unmet south
+demand.](../../assets/figures/distribution-networks.svg){#fig-distribution-networks fig-alt="Two warehouse-to-store networks compare normal cost 25 with disrupted cost 31; the disrupted network shows a one-tonne south shortage."}
+
+Arrows show physical shipments, not shortage. A missing arrow represents
+zero flow; the shortage is labeled separately at the affected store.
+The [plotting script](../../examples/python/plot_examples.py) solves both
+Python scenarios to regenerate the figure.
+
+::: {.callout-note collapse="true"}
+## Check the optimum with a lower bound
+
+The reported solutions can also be certified without relying only on solver
+status. Pick nonnegative warehouse prices $p_i$ and store values $v_j$ with
+$v_j\leq c_{ij}+p_i$ on every route and $v_j\leq h_j$. Every feasible plan
+then has cost at least $\sum_j d_jv_j-\sum_i s_ip_i$.
+
+| Scenario | $(p_A,p_B)$ | $(v_N,v_C,v_S)$ | Lower bound |
+|---|---|---|---:|
+| Normal | $(0,1)$ | $(1,3,2)$ | $4(1)+6(3)+5(2)-7(1)=25$ |
+| Disrupted | $(6,7)$ | $(7,9,8)$ | $4(7)+6(9)+5(8)-7(6)-7(7)=31$ |
+
+The feasible plans above attain their respective lower bounds, so each is
+optimal for its stated data.
+:::
+
+## Run the case
+
+Set up the environments from the
+[first linear example](../linear/resource-allocation.qmd#implementations).
+Each implementation solves both cases, checks solver termination, and
+reports every route, shortage, and total cost. Recalculate warehouse usage,
+store balances, and cost from that output rather than relying on status alone.
+
+::: {.panel-tabset}
+## Julia
+
+[JuMP and HiGHS](../../examples/julia/distribution_case.jl):
+
+```sh
+julia --project=examples/julia examples/julia/distribution_case.jl
+```
+
+## Python
+
+[Pyomo and HiGHS](../../examples/python/distribution_case.py):
+
+```sh
+uv run --locked --project examples/python python examples/python/distribution_case.py
+```
+
+## Rust
+
+[Oximo and HiGHS](../../examples/rust/src/bin/distribution_case.rs):
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --bin distribution_case
+```
+:::
+
+## Communicate and improve the model
+
+Report the shipment plan, shortage by store, transport and shortage costs,
+input data, solver status, and checks performed. Before operational use,
+consider delivery times, route capacities, minimum service commitments,
+integer truckloads, uncertain demand, and the business meaning of penalties.
+Adding these features changes the model and may require a different solver.
+
+## Try it yourself
+
+1. Why can the normal plan not be used unchanged in the disruption?
+2. Verify the disrupted objective from the table and penalty data.
+3. If south must receive all 5 tonnes, what additional constraint expresses
+   that requirement? Does total shortage necessarily disappear?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. A ships 8 tonnes in that plan, but only 7 are available.
+2. Shipping costs 23, and the south shortage costs 8, totaling 31.
+3. Add $u_\text{south}=0$. At least one tonne must still be unserved because
+   total capacity is 14 and total demand is 15.
+:::

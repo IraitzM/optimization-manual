@@ -1,0 +1,64 @@
+# Welcome
+
+Every day we make decisions with limited resources: how much to produce, where
+to send a delivery, or how to divide a budget. A good choice balances what we
+want against what is possible. **Optimization** makes that trade-off explicit:
+we describe the choices, define a measure of success, and identify the limits
+that a solution must respect.
+
+For example, a workshop making two products may want to maximize profit. Each
+product uses labor and material, and neither is unlimited. Making only the
+product with the highest profit per unit is not necessarily best: it might
+consume the resource needed by the other product. A mathematical model helps
+us compare feasible production plans consistently.
+
+## What this book covers
+
+We start with continuous linear optimization, where both the objective and
+constraints are linear and quantities may be fractional. From there, the
+book covers integer decisions, nonlinear problems, uncertainty, heuristics,
+multiple objectives, and semidefinite programming. It also introduces
+optimization in machine learning, including neural-network training.
+
+The emphasis is practical: translate a problem into a model, solve it, inspect
+the result, and ask whether its assumptions make sense. A solver does not make
+the decision for us: it answers the question we encoded, which may omit
+important real-world considerations.
+
+## How to use the book
+
+The material assumes basic programming and familiarity with algebra. We
+introduce mathematical ideas when needed; no prior optimization course is
+required. Examples are written in Julia, Python, and Rust. You can follow one
+language or compare how each expresses the same problem; you do not need to
+learn all three.
+
+1. Learn the vocabulary in [from decisions to models](parts/foundations/modeling.qmd).
+2. Explore [linear programming](parts/linear/fundamentals.qmd) and its possible
+   outcomes.
+3. Formulate and run the [resource-allocation example](parts/linear/resource-allocation.qmd).
+4. Explore a [quadratic objective](parts/quadratic/targets.qmd),
+   [second-order cones](parts/quadratic/second-order-cones.qmd),
+   [nonlinear local minima](parts/nonlinear/local-minima.qmd), and
+   [integer decisions](parts/integer/setup.qmd).
+5. Plan production with [uncertain demand](parts/uncertainty/two-stage.qmd).
+6. Try [heuristic scheduling](parts/heuristics/genetic-scheduling.qmd) and
+   [multi-objective optimization](parts/multiobjective/energy-mix.qmd).
+7. Explore [semidefinite programming](parts/sdp/network-connectivity.qmd)
+   and [gradient descent for machine learning](parts/ml/gradient-descent.qmd).
+8. Apply the [solver workflow](parts/practice/solver-workflow.qmd) to the
+   [distribution](parts/cases/distribution.qmd) and
+   [scheduling](parts/cases/scheduling.qmd) case studies.
+
+The [reading list](references.qmd) provides sources for going further. The
+runnable examples use separate language environments, so rendering the book
+does not require installing all the solvers.
+
+## Related manuals
+
+This book focuses on classical optimization and complements the
+[Quantum Computing Handbook](https://iraitzm.github.io/qc-handbook/). For
+Julia language and data-science basics, see
+[Ciencia de datos con Julia](https://iraitzm.github.io/ciencia-datos-julia/).
+The [Manual de IA Generativa](https://iraitzm.github.io/manual-ia-generativa/)
+provides related context for machine learning and generative AI.

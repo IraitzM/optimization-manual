@@ -1,0 +1,112 @@
+# Reading list
+
+These resources complement the book. Start with the introductory
+tutorials; the research papers and textbooks provide more depth. Links to the
+authors' or publishers' sites are provided instead of reproducing their work.
+
+## Modeling and linear optimization
+
+- [JuMP: Getting started](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/getting_started_with_JuMP/) —
+  a first linear model, solver invocation, and interpretation of its status.
+- [JuMP: Sensitivity analysis](https://jump.dev/JuMP.jl/stable/tutorials/linear/lp_sensitivity/) —
+  a worked introduction to shadow prices, slacks, and allowable changes.
+- [OR-Tools: Minimum-cost flow](https://developers.google.com/optimization/flow/mincostflow) —
+  network flow with supplies, demands, capacities, and route costs.
+- [MOSEK Modeling Cookbook: Linear optimization and duality](https://docs.mosek.com/modeling-cookbook/linear.html) —
+  formulations, infeasibility, and LP duality.
+- [HiGHS](https://highs.dev/) — documentation and background for the solver
+  used in the book's first example.
+- [HiGHS: Solvers](https://ergo-code.github.io/HiGHS/stable/solvers/) —
+  simplex, interior-point, quadratic, and mixed-integer solver options.
+- [COIN-OR Clp](https://github.com/coin-or/Clp) — an open-source linear
+  programming solver.
+- [Oximo documentation](https://docs.rs/oximo/latest/oximo/) — Rust modeling
+  concepts and supported solver backends.
+- [JuMP: Debugging](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/debugging/) —
+  practical techniques for diagnosing infeasibility and formulation errors.
+- [Gurobi: Tolerances and scaling](https://docs.gurobi.com/projects/optimizer/en/current/concepts/numericguide/tolerances_scaling.html) —
+  numerical tolerances and scaling considerations applicable beyond one solver.
+
+## Convex and nonlinear optimization
+
+- Boyd and Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/) —
+  a textbook covering convexity, quadratic optimization, duality, and
+  semidefinite programming.
+- Parikh and Boyd, [*Proximal Algorithms*](https://web.stanford.edu/~boyd/papers/prox_algs.html) —
+  proximal operators and nonsmooth optimization.
+- [CVXPY: Second-order cone program](https://www.cvxpy.org/examples/basic/socp.html) —
+  conic constraints and a robust optimization example.
+- [MOSEK Modeling Cookbook: Conic quadratic optimization](https://docs.mosek.com/modeling-cookbook/cqo.html) —
+  second-order cones and modeling examples.
+- [SCIP: Problem classes](https://www.scipopt.org/doc/html/WHATPROBLEMS.php) —
+  global mixed-integer nonlinear optimization and spatial branch-and-cut.
+- [SciPy optimization tutorial](https://docs.scipy.org/doc/scipy/tutorial/optimize.html) —
+  practical unconstrained and constrained minimization examples.
+- [SciPy optimization reference](https://docs.scipy.org/doc/scipy/reference/optimize.html) —
+  SQP, trust-region, derivative-free, and global-search options.
+- [Optim.jl: Unconstrained optimization](https://julianlsolvers.github.io/Optim.jl/stable/user/minimization/) —
+  local optimization with gradients and starting points in Julia.
+- [Oximo: POUNCE backend](https://docs.rs/oximo/latest/oximo/solvers/struct.Pounce.html) —
+  nonlinear solver support and derivative options in Rust.
+- [COIN-OR Ipopt](https://coin-or.github.io/Ipopt/) — an interior-point
+  solver for smooth continuous nonlinear optimization.
+
+## Integer decisions and uncertainty
+
+- [OR-Tools: Integer optimization](https://developers.google.com/optimization/mip) —
+  an introduction to mixed-integer models and solution approaches.
+- [OR-Tools: CP-SAT](https://developers.google.com/optimization/cp/cp_solver) —
+  constraint programming using integer variables and constraints.
+- [MIT: Algorithms lecture notes](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/) —
+  introductions to dynamic programming and related algorithmic techniques.
+- [COIN-OR Cbc: Branch-and-cut overview](https://coin-or.github.io/Cbc/intro.html) —
+  relaxations, branching, bounds, and cuts in mixed-integer optimization.
+- [JuMP: The knapsack problem](https://jump.dev/JuMP.jl/stable/tutorials/linear/knapsack/) —
+  a worked binary selection model.
+- [Quantum Computing Handbook: QUBO formulation](https://iraitzm.github.io/qc-handbook/parts/algorithms/quboformulations.html)
+  and [Adiabatic Theorem](https://iraitzm.github.io/qc-handbook/parts/algorithms/adiabatic.html) —
+  binary quadratic reformulations and their connection to adiabatic computing.
+- [JuMP: Two-stage stochastic programs](https://jump.dev/JuMP.jl/stable/tutorials/applications/two_stage_stochastic/) —
+  a worked scenario-based model with risk considerations.
+- [JuMP: Benders decomposition](https://jump.dev/JuMP.jl/stable/tutorials/algorithms/benders_decomposition/) —
+  master problems, subproblems, and feasibility and optimality cuts.
+
+## Heuristics and multi-objective optimization
+
+- [pymoo: Genetic algorithm](https://pymoo.org/algorithms/soo/ga.html) —
+  an introduction to population-based search and its operators.
+- [pymoo: Getting started](https://pymoo.org/getting_started/index.html) —
+  problem formulation, multi-objective search, convergence, and choosing
+  between solutions.
+
+## Semidefinite programming and applications
+
+- [CVXPY: Semidefinite program](https://www.cvxpy.org/examples/basic/sdp.html) —
+  a compact matrix formulation and executable example.
+- [Clarabel documentation](https://clarabel.org/stable/) —
+  a conic interior-point solver supporting semidefinite programs.
+- [MOSEK Modeling Cookbook: Semidefinite optimization](https://docs.mosek.com/modeling-cookbook/sdo.html) —
+  positive semidefinite constraints and examples.
+- Ghosh and Boyd, [*Growing Well-Connected Graphs*](https://web.stanford.edu/~boyd/papers/growing_fast_graphs.html) —
+  algebraic connectivity and an SDP relaxation for adding network edges.
+- Watrous, [*The Theory of Quantum Information*](https://cs.uwaterloo.ca/~watrous/TQI/) —
+  see the chapter on bipartite entanglement for mathematical background.
+  The author's manuscript is available for personal use.
+
+MOSEK is a commercial solver with [academic licensing options](https://www.mosek.com/products/academic-licenses/)
+subject to eligibility and license terms. For interfaces, see
+[MosekTools.jl](https://jump.dev/JuMP.jl/stable/packages/MosekTools/) and
+the [MOSEK Python API](https://docs.mosek.com/latest/pythonapi/).
+MOSEK is not required or tested by this book's current examples.
+
+## Machine learning and deep learning
+
+- [PyTorch: Optimizing model parameters](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html) —
+  a practical introduction to losses, gradients, and training loops.
+- [PyTorch: Optimizers and learning-rate schedulers](https://docs.pytorch.org/docs/stable/optim.html) —
+  optimizer implementations and step-size schedules.
+- [Deep Learning Tuning Playbook](https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook) —
+  practical guidance for training and tuning deep learning models.
+- [Ciencia de datos con Julia](https://iraitzm.github.io/ciencia-datos-julia/) and
+  [Manual de IA Generativa](https://iraitzm.github.io/manual-ia-generativa/) —
+  companion manuals for data science, model training, and generative AI.

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="title description">
+  <title id="title">Local and global minima of a nonconvex function</title>
+  <desc id="description">A plotted double-well function has a deeper left minimum near minus 1.012 and a higher right local minimum near 0.987, separated by a local maximum.</desc>
+  <rect width="800" height="440" fill="#fff"/>
+  <g font-family="sans-serif" fill="#172333">
+    <text x="85" y="32" font-size="21" font-weight="bold">Two valleys: f(x) = (x² - 1)² + 0.1x</text>
+    <path d="M85 342.5H720 M400 65V380" stroke="#7b8793" stroke-width="1.5"/>
+    <text x="724" y="349" font-size="17">x</text><text x="408" y="77" font-size="17">f(x)</text>
+    <g font-size="16"><text x="192" y="379">-1</text><text x="393" y="370">0</text><text x="594" y="379">1</text><text x="65" y="349">0</text></g>
+    <polyline fill="none" stroke="#1453a4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="100.0,130.6 110.0,181.9 120.0,225.3 130.0,261.3 140.0,290.6 150.0,313.8 160.0,331.5 170.0,344.1 180.0,352.4 190.0,356.7 200.0,357.5 210.0,355.3 220.0,350.6 230.0,343.7 240.0,335.1 250.0,325.0 260.0,314.0 270.0,302.2 280.0,290.1 290.0,277.8 300.0,265.6 310.0,253.8 320.0,242.7 330.0,232.2 340.0,222.8 350.0,214.4 360.0,207.3 370.0,201.4 380.0,197.0 390.0,194.0 400.0,192.5 410.0,192.5 420.0,194.0 430.0,196.9 440.0,201.3 450.0,206.9 460.0,213.8 470.0,221.7 480.0,230.7 490.0,240.3 500.0,250.6 510.0,261.3 520.0,272.1 530.0,282.7 540.0,293.0 550.0,302.5 560.0,311.1 570.0,318.2 580.0,323.6 590.0,326.8 600.0,327.5 610.0,325.2 620.0,319.4 630.0,309.6 640.0,295.5 650.0,276.3 660.0,251.6 670.0,220.8 680.0,183.3 690.0,138.4 700.0,85.6"/>
+    <circle cx="197.55" cy="357.59" r="6.5" fill="#006e48"/><circle cx="597.45" cy="327.59" r="6.5" fill="#aa4a08"/><circle cx="405" cy="192.31" r="5.5" fill="#762f73"/>
+    <path d="M197 349 L160 125 M597 320 L640 112 M405 184 L405 135" fill="none" stroke="#475766" stroke-width="1.5"/>
+    <g font-size="17">
+      <text x="68" y="88" fill="#006e48" font-weight="bold">Global minimum</text><text x="68" y="111">x ≈ -1.012, f ≈ -0.101</text>
+      <text x="545" y="75" fill="#93400a" font-weight="bold">Local minimum</text><text x="545" y="98">x ≈ 0.987, f ≈ 0.099</text>
+      <text x="313" y="113" fill="#762f73">Local maximum</text>
+      <text x="85" y="413">The curve is plotted over -1.5 ≤ x ≤ 1.5; the function is defined for all real x.</text>
+    </g>
+  </g>
+</svg>

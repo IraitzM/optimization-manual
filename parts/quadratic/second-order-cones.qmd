@@ -1,0 +1,65 @@
+# Second-order cone programming
+
+Some convex models contain a Euclidean norm rather than only linear
+inequalities. A **second-order cone** constraint has the form
+
+$$
+\lVert Ax+b\rVert_2\leq c^\mathsf{T}x+d,
+$$
+
+where $A,b,c,d$ are fixed data. The right-hand side must be nonnegative
+for the inequality to hold. A **second-order cone program** (SOCP) combines
+a linear objective with such constraints and affine constraints. SOCP is
+convex; it can also express suitable convex quadratic constraints.
+
+## A small geometric example
+
+Choose two real allocations to maximize their sum, with Euclidean magnitude
+at most one:
+
+$$
+\begin{aligned}
+\text{maximize}\quad &x+y\\
+\text{subject to}\quad &\sqrt{x^2+y^2}\leq1.
+\end{aligned}
+$$
+
+The feasible region is a unit disk, not a polygon. By Cauchy--Schwarz,
+$x+y\leq\sqrt{2}\sqrt{x^2+y^2}\leq\sqrt{2}$. The feasible point
+$x=y=1/\sqrt{2}$ attains this bound, so it is globally optimal.
+The constraint bounds the **combined** magnitude; imposing
+$|x|\leq1$ and $|y|\leq1$ separately would instead permit $(1,1)$.
+
+![The unit disk is inside the dashed square; the objective line touches the
+disk at the optimal point, while $(1,1)$ lies outside the disk.](../../assets/figures/second-order-disk.svg){#fig-soc-disk fig-alt="Unit disk and dashed bounding square, with a tangent objective line at the optimal point and the point one one outside the disk."}
+
+## Where this form appears
+
+Norm constraints arise in portfolio risk, engineering design, and robust
+optimization. For example, requiring $(a+u)^\mathsf{T}x\leq b$ for
+every uncertainty vector with $\lVert u\rVert_2\leq\rho$ is equivalent to
+$a^\mathsf{T}x+\rho\lVert x\rVert_2\leq b$, for $\rho\geq0$. The
+uncertainty set is an assumption: the resulting model protects against
+those perturbations, not every possible disturbance.
+
+SOCPs and SDPs are both conic problems, but use different cones. They can
+be solved by suitable conic solvers, including Clarabel; the HiGHS examples
+in the preceding QP chapter do not imply support for arbitrary SOC
+constraints. This is a hand-checked introduction, not a new runnable
+implementation. See the [CVXPY SOCP example](https://www.cvxpy.org/examples/basic/socp.html)
+and [MOSEK's conic quadratic modeling guide](https://docs.mosek.com/modeling-cookbook/cqo.html)
+for further conic modeling. MOSEK is a licensed solver; it is not required
+for this book's examples. Continue to the
+[semidefinite chapter](../sdp/network-connectivity.qmd) for another cone.
+
+## Try it yourself
+
+1. Is $(1,1)$ feasible for the unit-disk constraint?
+2. What is the optimal objective if the norm bound is 2 instead of 1?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. No: its Euclidean norm is $\sqrt{2}>1$.
+2. $2\sqrt{2}$, achieved at $(x,y)=(\sqrt{2},\sqrt{2})$.
+:::

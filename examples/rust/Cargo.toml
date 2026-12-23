@@ -1,0 +1,22 @@
+[package]
+name = "resource-allocation"
+version = "0.1.0"
+edition = "2021"
+default-run = "resource-allocation"
+
+[dependencies]
+oximo = { version = "0.9", features = ["highs"] }
+
+[features]
+nonlinear = ["oximo/pounce"]
+sdp = ["oximo/clarabel-sdp-openblas"]
+
+[[bin]]
+name = "nonconvex_starts"
+path = "src/bin/nonconvex_starts.rs"
+required-features = ["nonlinear"]
+
+[[bin]]
+name = "network_sdp"
+path = "src/bin/network_sdp.rs"
+required-features = ["sdp"]

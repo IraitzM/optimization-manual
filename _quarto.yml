@@ -1,0 +1,68 @@
+project:
+  type: book
+  render:
+    - "*.qmd"
+    - "parts/**/*.qmd"
+
+book:
+  title: "Optimization Manual"
+  author: "Iraitz Montalbán"
+  site-url: https://iraitzm.github.io/optimization-manual/
+  repo-url: https://github.com/IraitzM/optimization-manual
+  page-navigation: true
+  search: true
+  sidebar:
+    collapse-level: 1
+    style: docked
+  chapters:
+    - index.qmd
+    - part: "Foundations"
+      chapters:
+        - parts/foundations/modeling.qmd
+    - part: "Linear programming"
+      chapters:
+        - parts/linear/fundamentals.qmd
+        - parts/linear/resource-allocation.qmd
+    - part: "Quadratic optimization"
+      chapters:
+        - parts/quadratic/targets.qmd
+        - parts/quadratic/second-order-cones.qmd
+    - part: "Nonlinear optimization"
+      chapters:
+        - parts/nonlinear/local-minima.qmd
+    - part: "Integer optimization"
+      chapters:
+        - parts/integer/setup.qmd
+    - part: "Optimization under uncertainty"
+      chapters:
+        - parts/uncertainty/two-stage.qmd
+    - part: "Heuristics"
+      chapters:
+        - parts/heuristics/genetic-scheduling.qmd
+    - part: "Multi-objective optimization"
+      chapters:
+        - parts/multiobjective/energy-mix.qmd
+    - part: "Semidefinite programming"
+      chapters:
+        - parts/sdp/network-connectivity.qmd
+    - part: "Solving in practice"
+      chapters:
+        - parts/practice/solver-workflow.qmd
+    - part: "Machine learning"
+      chapters:
+        - parts/ml/gradient-descent.qmd
+    - part: "Case studies"
+      chapters:
+        - parts/cases/distribution.qmd
+        - parts/cases/scheduling.qmd
+    - references.qmd
+
+format:
+  html:
+    theme: cosmo
+    number-depth: 2
+    code-link: true
+
+metadata:
+  lang: en
+  open-graph: true

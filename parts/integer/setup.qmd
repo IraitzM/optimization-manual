@@ -1,0 +1,207 @@
+# Whole units and setup decisions
+
+The [workshop model](../linear/resource-allocation.qmd) allowed fractional
+production and charged no fixed cost to start a product. Suppose instead
+that products are indivisible and making product B requires a setup costing
+1.5 profit units.
+
+## From continuous to discrete variables
+
+Let $x$ and $y$ be whole units of A and B. Add a binary variable $z$, equal to
+1 when B's setup is paid for and 0 otherwise. The new model is
+
+$$
+\begin{aligned}
+\text{maximize}\quad & 3x+2y-1.5z \\
+\text{subject to}\quad & 2x+y \leq 10 && \text{(labor)},\\
+& x+2y \leq 8 && \text{(material)},\\
+& y \leq 4z && \text{(setup)},\\
+& x,y \in \{0,1,2,\ldots\},\quad z \in \{0,1\}.
+\end{aligned}
+$$
+
+When $z=0$, the setup constraint and nonnegativity force $y=0$. When $z=1$,
+B may be produced, subject to all limits. The constraint does *not* force B
+to be produced when $z=1$; it only ensures that producing B requires setup.
+Here, paying for an unused setup cannot improve the objective.
+
+Why use 4? Even if $x=0$, the material constraint gives $y \leq 4$. This is
+a valid upper bound on B production. A loose arbitrary bound can make a
+mixed-integer model harder to solve; a bound that is too small can exclude a
+valid optimal solution.
+
+This is an integer linear program. Models with both continuous and integer
+variables are called **mixed-integer linear programs** (MILPs); the same
+modeling techniques apply. Integer restrictions can make an otherwise linear
+model substantially harder, even though no variable is multiplied by another.
+
+## Solution and the role of relaxation
+
+The optimum is $x=5$, $y=0$, $z=0$, with profit 15. To verify it, consider
+the two cases:
+
+- If $z=0$, then $y=0$, labor limits $x$ to 5, and profit is at most 15.
+- If $z=1$, the original resource constraints bound $3x+2y$ by 16, as shown
+  in the [linear example](../linear/resource-allocation.qmd). After paying
+  setup, profit is at most $16-1.5=14.5$.
+
+Thus no feasible integer plan beats the proposed solution. The previous
+continuous model's profit of 16 is not directly comparable without accounting
+for the newly introduced setup cost.
+
+To get a bound for this *same* model, relax $x$ and $y$ to nonnegative real
+values and $z$ to the interval $[0,1]$. Its optimum is $15.25$, attained at
+$(x,y,z)=(4,2,0.5)$. This fractional setup is not a valid integer decision,
+but the relaxed feasible region contains every integer solution, so its
+maximum is an upper bound on the integer optimum. The difference here is
+$15.25-15=0.25$ in objective units.
+
+Branch-and-bound uses relaxations and bounds to help rule out parts of the
+search space. A time-limited solve can return a feasible plan without proving
+it optimal; inspect its status and bound or gap, not just its objective.
+Rounding a relaxation is not a general solution method because it can violate
+constraints or miss better feasible plans.
+
+## Branch-and-bound and branch-and-cut
+
+For a maximization MILP, a feasible integer solution is an **incumbent**:
+its objective is a lower bound on the optimum. The optimum of an LP
+relaxation is an upper bound because the relaxation includes all integer
+solutions. Branch-and-bound repeatedly splits the remaining search into
+subproblems, solves relaxations to bound them, and discards a subproblem
+when it is infeasible, already solved by an integer-feasible relaxation, or
+cannot improve on the incumbent.
+
+For this particular model, the fractional root solution above has $z=0.5$.
+Suppose we already know the feasible plan $(5,0,0)$ with profit 15. We can
+illustrate a branch on the binary variable:
+
+| Subproblem | Relaxation upper bound | Conclusion |
+|---|---:|---|
+| $z=0$ | 15 | The feasible integer plan $(5,0,0)$ attains this bound. |
+| $z=1$ | 14.5 | This branch cannot improve on the incumbent profit of 15. |
+
+![An illustrative branch-and-bound tree splits the fractional setup
+decision into $z=0$ and $z=1$. The upper bounds are 15 and 14.5,
+respectively, compared with an incumbent profit of 15.](../../assets/figures/branch-and-bound.svg){#fig-branch-and-bound fig-alt="Root relaxation with upper bound 15.25 branches into z equals zero, bound 15, and z equals one, bound 14.5."}
+
+With both branches accounted for, the incumbent is optimal. This is an
+illustration, not a claim about the exact search performed by the examples:
+presolve, branching rules, heuristics, and solver tolerances can change the
+actual steps.
+
+**Branch-and-cut** strengthens relaxations with valid inequalities called
+*cuts*, which exclude fractional points without excluding feasible integer
+solutions. HiGHS uses branch-and-cut for MILP; the COIN-OR
+[Cbc solver](https://coin-or.github.io/Cbc/intro.html) is another
+branch-and-cut implementation. Both are solver implementations, not
+synonyms for the underlying algorithm. For mixed-integer nonlinear
+problems, valid bounds can be harder to obtain; a local nonlinear solve
+alone does not generally provide the global bound needed for such a proof.
+
+## Run the example
+
+After setting up a language environment using the
+[linear example](../linear/resource-allocation.qmd#implementations), run the
+appropriate command from the repository root. Each program checks that the
+solver established optimality.
+
+::: {.panel-tabset}
+## Julia
+
+[Complete JuMP example](../../examples/julia/integer_production.jl):
+
+```julia
+@variable(model, x >= 0, Int)
+@variable(model, y >= 0, Int)
+@variable(model, active, Bin)
+@constraint(model, 2x + y <= 10)
+@constraint(model, x + 2y <= 8)
+@constraint(model, y <= 4active)
+@objective(model, Max, 3x + 2y - 1.5active)
+```
+
+```sh
+julia --project=examples/julia examples/julia/integer_production.jl
+```
+
+## Python
+
+[Complete Pyomo example](../../examples/python/integer_production.py):
+
+```python
+model.x = Var(domain=NonNegativeIntegers)
+model.y = Var(domain=NonNegativeIntegers)
+model.setup = Var(domain=Binary)
+model.labor = Constraint(expr=2 * model.x + model.y <= 10)
+model.material = Constraint(expr=model.x + 2 * model.y <= 8)
+model.activation = Constraint(expr=model.y <= 4 * model.setup)
+model.profit = Objective(
+    expr=3 * model.x + 2 * model.y - 1.5 * model.setup, sense=maximize
+)
+```
+
+```sh
+uv run --locked --project examples/python python examples/python/integer_production.py
+```
+
+## Rust
+
+[Complete Oximo example](../../examples/rust/src/bin/integer_production.rs):
+
+```rust
+variable!(model, x >= 0.0, Int);
+variable!(model, y >= 0.0, Int);
+variable!(model, active, Bin);
+constraint!(model, labor, 2.0 * x + y <= 10.0);
+constraint!(model, material, x + 2.0 * y <= 8.0);
+constraint!(model, activation, y <= 4.0 * active);
+objective!(model, Max, 3.0 * x + 2.0 * y - 1.5 * active);
+```
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --bin integer_production
+```
+:::
+
+## Try it yourself
+
+1. If setup costs nothing, is producing B still worthwhile?
+2. What would go wrong if the setup constraint were $y \leq 2z$?
+3. What additional constraint would require at least one unit of B whenever
+   setup is active?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. Yes. $(x,y,z)=(4,2,1)$ is feasible and earns 16.
+2. It would incorrectly exclude feasible plans with 3 or 4 units of B.
+3. Add $y \geq z$, since $y$ is a nonnegative integer.
+:::
+
+For more integer modeling, see
+[OR-Tools' introduction](https://developers.google.com/optimization/mip) and
+[JuMP's knapsack example](https://jump.dev/JuMP.jl/stable/tutorials/linear/knapsack/).
+
+## Binary quadratic optimization and adiabatic computing
+
+A binary quadratic objective includes products of binary decisions. A
+**quadratic unconstrained binary optimization** (QUBO) model minimizes
+$x^\mathsf{T}Qx$ over $x\in\{0,1\}^n$. The workshop model above is not
+itself a QUBO: it also has integer variables and explicit constraints.
+Reformulating a constrained problem can require binary encodings, auxiliary
+variables, and penalties. Penalty choices matter, and the resulting solution
+must still be checked against the original constraints.
+
+QUBOs can be tackled by classical methods as well as being encoded for
+quantum approaches. In adiabatic quantum computing, an optimization problem
+can be represented by a target Hamiltonian; the computation evolves from an
+initial Hamiltonian toward that target. The
+[Quantum Computing Handbook's adiabatic-computing chapter](https://iraitzm.github.io/qc-handbook/parts/algorithms/adiabatic.html)
+explains the model, energy gap, and limitations. Such an encoding does not
+by itself guarantee an optimal result or a quantum speedup.
+
+For examples of the reformulation, see the handbook's
+[QUBO chapter](https://iraitzm.github.io/qc-handbook/parts/algorithms/quboformulations.html)
+and its [optimization overview](https://iraitzm.github.io/qc-handbook/parts/algorithms/optimization.html).
+Next, explore [production under uncertain demand](../uncertainty/two-stage.qmd).

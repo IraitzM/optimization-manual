@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" role="img" aria-labelledby="title description">
+  <title id="title">Branch-and-bound on a binary setup decision</title>
+  <desc id="description">A root LP relaxation has upper bound 15.25 and fractional setup one half. Branching on setup gives z equals zero with upper bound 15, and z equals one with upper bound 14.5. The incumbent profit is 15, so neither branch can improve it.</desc>
+  <rect width="900" height="440" fill="#fff"/>
+  <g font-family="sans-serif" fill="#172333">
+    <text x="450" y="32" text-anchor="middle" font-size="21" font-weight="bold">Maximize profit: split the fractional setup decision</text>
+    <path d="M450 158 L235 235 M450 158 L665 235" stroke="#566674" stroke-width="3" fill="none"/>
+    <rect x="260" y="55" width="380" height="105" rx="12" fill="#eef4fa" stroke="#376c9c" stroke-width="2"/>
+    <text x="450" y="85" text-anchor="middle" font-size="19" font-weight="bold">Root LP relaxation</text>
+    <text x="450" y="115" text-anchor="middle" font-size="18">Upper bound: 15.25</text>
+    <text x="450" y="143" text-anchor="middle" font-size="18">Fractional setup: z = 0.5</text>
+    <text x="280" y="200" font-size="18" font-weight="bold">z = 0</text>
+    <text x="570" y="200" font-size="18" font-weight="bold">z = 1</text>
+    <rect x="50" y="235" width="370" height="115" rx="12" fill="#e7f3eb" stroke="#337453" stroke-width="2"/>
+    <text x="235" y="268" text-anchor="middle" font-size="19" font-weight="bold">Upper bound: 15</text>
+    <text x="235" y="297" text-anchor="middle" font-size="17">Feasible plan (5,0,0): profit 15</text>
+    <text x="235" y="327" text-anchor="middle" font-size="17">Bound attained: branch solved</text>
+    <rect x="480" y="235" width="370" height="115" rx="12" fill="#fff1e5" stroke="#a3511b" stroke-width="2"/>
+    <text x="665" y="268" text-anchor="middle" font-size="19" font-weight="bold">Upper bound: 14.5</text>
+    <text x="665" y="297" text-anchor="middle" font-size="17">Less than incumbent profit 15</text>
+    <text x="665" y="327" text-anchor="middle" font-size="17">Cannot improve: branch pruned</text>
+    <text x="450" y="397" text-anchor="middle" font-size="18">Both branches accounted for: incumbent profit 15 is optimal.</text>
+  </g>
+</svg>

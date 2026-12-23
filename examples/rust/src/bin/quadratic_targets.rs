@@ -1,0 +1,34 @@
+use oximo::prelude::*;
+use oximo::solvers::Highs;
+use std::io;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let model = Model::<Highs>::new("quadratic_targets");
+    variable!(model, x >= 0.0);
+    variable!(model, y >= 0.0);
+    constraint!(model, capacity, x + y <= 3.0);
+    objective!(model, Min, (x - 3.0).powi(2) + (y - 1.0).powi(2));
+
+    let result = model.solve(&HighsOptions::default())?;
+    if result.termination != TerminationStatus::Optimal {
+        return Err(format!(
+            "Solver did not find an optimal solution: {:?}",
+            result.termination
+        )
+        .into());
+    }
+
+    let a = result
+        .value_of(x)?
+        .ok_or_else(|| io::Error::other("Missing A value"))?;
+    let b = result
+        .value_of(y)?
+        .ok_or_else(|| io::Error::other("Missing B value"))?;
+    let deviation = result
+        .objective()
+        .ok_or_else(|| io::Error::other("Missing objective value"))?;
+    println!("A: {a}");
+    println!("B: {b}");
+    println!("Deviation: {deviation}");
+    Ok(())
+}

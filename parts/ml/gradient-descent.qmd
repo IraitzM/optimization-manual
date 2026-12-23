@@ -1,0 +1,124 @@
+# Optimization for machine learning
+
+Training a model is an optimization problem: choose **parameters** to
+reduce a loss measured on training data. The choice of model, loss, optimizer,
+learning rate, and data all affect the result. A small training loss alone
+does not establish that the model works on new data.
+
+## Fit a line
+
+For input $x$, let our prediction be $\hat y=wx+b$. The parameters are
+$w$ and $b$. For $n$ training pairs $(x_i,y_i)$, minimize mean squared
+error:
+
+$$
+J(w,b)=\frac{1}{n}\sum_{i=1}^{n}(wx_i+b-y_i)^2.
+$$
+
+Writing $e_i=wx_i+b-y_i$, its gradient is
+
+$$
+\frac{\partial J}{\partial w}=\frac{2}{n}\sum_i e_i x_i,\qquad
+\frac{\partial J}{\partial b}=\frac{2}{n}\sum_i e_i.
+$$
+
+**Batch gradient descent** uses all training examples at each step:
+$(w,b)\leftarrow(w,b)-\eta\nabla J(w,b)$, where $\eta$ is the learning
+rate. A learning rate that is too large can make the loss oscillate or
+diverge; a very small one can make progress slow.
+
+Use the five training points $(-2,-3),(-1,-1),(0,1),(1,3),(2,5)$.
+Keep $(3,7)$ as a separate holdout, never used in a gradient update. Starting
+at $w=b=0$, the initial loss is 9 and the gradient is $(-8,-2)$. With
+$\eta=0.1$ for 100 steps, the parameters approach $(2,1)$, and both
+training and holdout losses approach zero. This artificial, noiseless
+dataset is deliberately easy: one holdout point cannot establish real-world
+generalization, especially when it follows the same exact rule.
+
+![Training points and the fitted line after 100 gradient updates, alongside
+the training loss over those updates on a logarithmic scale.](../../assets/figures/regression-training.svg){#fig-regression-training fig-alt="A fitted line passes through five training points and a separate holdout; training loss decreases across 100 updates on a log scale."}
+
+The holdout is plotted for comparison but is not used in the updates. The
+loss curve shows training loss, not holdout loss.
+The [plotting script](../../examples/python/plot_examples.py) uses the same
+Python training loop to regenerate the figure.
+
+## Run the training loop
+
+These implementations calculate the gradient directly, with no ML framework
+required. They print the initial loss and gradient, fitted parameters, final
+training loss, and separate holdout loss.
+
+::: {.panel-tabset}
+## Julia
+
+[Linear regression example](../../examples/julia/linear_regression.jl):
+
+```sh
+julia --project=examples/julia examples/julia/linear_regression.jl
+```
+
+## Python
+
+[Linear regression example](../../examples/python/linear_regression.py):
+
+```sh
+uv run --locked --project examples/python python examples/python/linear_regression.py
+```
+
+## Rust
+
+[Linear regression example](../../examples/rust/src/bin/linear_regression.rs):
+
+```sh
+cargo run --locked --manifest-path examples/rust/Cargo.toml --bin linear_regression
+```
+:::
+
+## From a line to deep learning
+
+The same loop applies to neural networks, but their models have many
+parameters and their losses are often nonconvex. Frameworks use automatic
+differentiation to compute gradients. **Stochastic gradient descent** uses
+individual examples or minibatches to estimate the full gradient; Adam
+uses moving averages of gradients and their squares to adapt parameter
+updates. Neither guarantees a global optimum for an arbitrary neural network.
+
+**Momentum** combines the current gradient with a moving history of
+previous gradients, helping updates accumulate in consistent directions.
+It can also overshoot, so its settings require tuning. A **learning-rate
+schedule** changes the step size during training—for example, reducing it
+after a chosen number of steps. A schedule is a hyperparameter choice, not
+a guarantee of convergence or better generalization. The runnable example
+uses fixed-rate batch gradient descent, not momentum, Adam, or a scheduler.
+See the [PyTorch optimizer documentation](https://docs.pytorch.org/docs/stable/optim.html)
+for implementations and scheduling options.
+
+The weights are learned parameters; the learning rate, architecture, and
+number of training steps are examples of **hyperparameters**. In a real
+workflow, use training data for gradient updates, validation data for
+hyperparameter choices, and an untouched test set for final evaluation.
+Repeatedly tuning on a holdout makes it part of the validation process.
+Avoid leakage and choose splits that reflect how the model will be used.
+
+Good training loss is not necessarily good generalization: noise,
+overfitting, distribution shifts, and the choice of metric all matter.
+For practical neural-network training, continue with the
+[PyTorch optimization tutorial](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html),
+the [Deep Learning Tuning Playbook](https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook),
+and the [Manual de IA Generativa](https://iraitzm.github.io/manual-ia-generativa/).
+
+## Try it yourself
+
+1. Calculate the first update from $(w,b)=(0,0)$ with $\eta=0.1$.
+2. Change the learning rate and compare loss trajectories; can you find a
+   value that diverges?
+3. Why should the holdout point not be used to calculate the gradient?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. The gradient is $(-8,-2)$, so the new parameters are $(0.8,0.2)$.
+2. For example, $\eta=1$ makes the weight updates diverge for this dataset.
+3. It is reserved for evaluation on data not used to fit the parameters.
+:::

@@ -1,0 +1,110 @@
+# Heuristics: scheduling with a genetic algorithm
+
+Exact optimization can prove that a solution is optimal, but a difficult
+problem or a limited time budget may make such a proof expensive. A
+**heuristic** searches for a useful solution without generally guaranteeing
+optimality. It is not necessarily faster or better on every problem: compare
+methods using the same instance and the same objective.
+
+## The scheduling problem
+
+Five independent jobs take 8, 7, 6, 5, and 4 time units. Assign each job to
+one of two identical machines. A machine handles one job at a time, jobs are
+not split, and there are no setup times or precedence constraints. With both
+machines starting at time zero and no idle time, completion time is
+
+$$
+\text{makespan} =
+\max(\text{total duration on A},\ \text{total duration on B}).
+$$
+
+We minimize makespan. An assignment can be encoded as five bits: 1 puts a job
+on machine A and 0 puts it on B. For example, $(1,1,0,0,0)$ gives both
+machines 15 time units of work.
+
+The total work is 30, so no schedule can finish in less than $30/2=15$ time
+units. The assignment above achieves this lower bound, proving an optimum of
+15 for this small instance.
+
+## How a genetic algorithm searches
+
+A genetic algorithm maintains a population of candidate assignments. It
+evaluates their makespans, selects candidates, combines parts of assignments
+through **crossover**, and changes bits through **mutation**. It repeats
+these steps until a stopping condition is met. Its output is the best solution
+found during that search, not an optimality certificate.
+
+The example uses a binary population of 20, a budget of 30 generations, and
+seed 7. Every bit string assigns each job to exactly one machine, so all
+representable assignments satisfy this simplified model's assignment
+constraints. Other problems need explicit constraint handling, such as
+repairing infeasible candidates; a good objective value is not enough if a
+solution violates the rules.
+
+Other search strategies include **simulated annealing**, which may accept
+worse moves early in the search as a temperature is reduced, and
+**differential evolution**, which proposes candidates using differences
+between population members and is commonly used for continuous variables.
+They have different representations and parameters; neither is guaranteed
+to find the global optimum in a finite run. See SciPy's
+[optimization reference](https://docs.scipy.org/doc/scipy/reference/optimize.html)
+for implementations. The runnable comparison here uses only the genetic
+algorithm and the exact model.
+
+The script then solves the *same* instance as a mixed-integer linear program
+with HiGHS. It uses binary assignment variables and an upper bound $T$ on
+each machine's load, minimizing $T$. The solver status is checked before its
+solution is reported.
+
+## Run and interpret the comparison
+
+The [complete Python example](../../examples/python/heuristic_schedule.py)
+uses pymoo for the genetic algorithm and Pyomo with HiGHS for the exact
+baseline. Set up Python using the
+[linear example](../linear/resource-allocation.qmd#implementations), then
+run from the repository root:
+
+```sh
+uv run --locked --project examples/python python examples/python/heuristic_schedule.py
+```
+
+With the locked dependencies and seed 7, the genetic algorithm finds a
+15-unit schedule after 600 candidate evaluations; the exact solver also
+reports 15. Different assignments may describe equivalent schedules. The
+bound above, not the heuristic's success status, proves optimality here.
+
+![The seeded genetic algorithm's assignment, shown as jobs on two machines.
+Both finish at time 15.](../../assets/figures/schedule-gantt.svg){#fig-schedule-gantt fig-alt="Gantt chart of the seeded genetic algorithm assignment: jobs 3, 4 and 5 on machine A, and jobs 1 and 2 on machine B, each finishing at time 15."}
+
+The bars use the assignment returned by the seeded Python run; their order
+within each machine is arbitrary because this model has no precedence rules.
+The [plotting script](../../examples/python/plot_examples.py) regenerates it.
+
+This tiny instance has only $2^5=32$ possible assignments, so 600 evaluations
+can include repeats and is not evidence that a genetic algorithm is faster.
+For a meaningful comparison on harder instances, check feasibility and
+objective values, count evaluations, repeat multiple seeds, and report
+runtime and stopping conditions. An exact solver may also stop early with a
+feasible incumbent and an optimality gap rather than a proof.
+
+## Try it yourself
+
+1. What is the makespan of $(1,0,1,0,1)$?
+2. Why does a schedule with makespan 15 prove optimality here?
+3. If jobs also have machine eligibility or deadlines, does any bit string
+   remain feasible?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. Machine A has $8+6+4=18$ units and B has $7+5=12$, so the makespan is 18.
+2. At least one machine must process at least half the total 30 units; 15
+   attains that lower bound.
+3. No. Eligibility or deadline rules require additional checks or a
+   representation that guarantees them.
+:::
+
+See the [pymoo genetic algorithm guide](https://pymoo.org/algorithms/soo/ga.html)
+and [binary-variable example](https://pymoo.org/customization/binary.html).
+The heuristic implementation here is Python-only; Julia and Rust alternatives
+remain future work. Next, consider [multiple objectives](../multiobjective/energy-mix.qmd).
