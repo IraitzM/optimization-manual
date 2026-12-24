@@ -3,6 +3,7 @@ _book/
 .venv/
 __pycache__/
 examples/rust/target/
+.pluto_cache/
 
 /.quarto/
 **/*.quarto_ipynb

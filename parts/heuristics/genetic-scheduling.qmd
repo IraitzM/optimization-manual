@@ -60,7 +60,9 @@ solution is reported.
 
 The [complete Python example](../../examples/python/heuristic_schedule.py)
 uses pymoo for the genetic algorithm and Pyomo with HiGHS for the exact
-baseline. Set up Python using the
+baseline.
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/heuristic_schedule.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> Set up Python using the
 [linear example](../linear/resource-allocation.qmd#implementations), then
 run from the repository root:
 

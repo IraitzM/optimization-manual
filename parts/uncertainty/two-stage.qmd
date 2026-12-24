@@ -133,6 +133,8 @@ before reporting the results.
 
 [Complete JuMP example](../../examples/julia/uncertain_demand.jl):
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/uncertain_demand.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```julia
 @variable(model, production >= 0)
 @variable(model, shortage[1:2] >= 0)
@@ -148,6 +150,8 @@ julia --project=examples/julia examples/julia/uncertain_demand.jl
 ## Python
 
 [Complete Pyomo example](../../examples/python/uncertain_demand.py):
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/uncertain_demand.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
 
 ```python
 model.scenarios = RangeSet(0, 1)
@@ -167,6 +171,8 @@ uv run --locked --project examples/python python examples/python/uncertain_deman
 ## Rust
 
 [Complete Oximo example](../../examples/rust/src/bin/uncertain_demand.rs):
+
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/uncertain_demand.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
 
 ```rust
 variable!(model, production >= 0.0);

@@ -68,6 +68,8 @@ one of these commands from the repository root:
 
 [JuMP example](../../examples/julia/multiobjective_epsilon.jl):
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/multiobjective_epsilon.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```sh
 julia --project=examples/julia examples/julia/multiobjective_epsilon.jl
 ```
@@ -75,6 +77,8 @@ julia --project=examples/julia examples/julia/multiobjective_epsilon.jl
 ## Python
 
 [Pyomo example](../../examples/python/multiobjective_epsilon.py):
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/multiobjective_epsilon.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
 
 ```sh
 uv run --locked --project examples/python python examples/python/multiobjective_epsilon.py
@@ -84,6 +88,8 @@ uv run --locked --project examples/python python examples/python/multiobjective_
 
 [Oximo example](../../examples/rust/src/bin/multiobjective_epsilon.rs):
 
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/multiobjective_epsilon.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
+
 ```sh
 cargo run --locked --manifest-path examples/rust/Cargo.toml --bin multiobjective_epsilon
 ```
@@ -92,6 +98,8 @@ cargo run --locked --manifest-path examples/rust/Cargo.toml --bin multiobjective
 Each solve checks solver status and reports the share, cost, and emissions
 for one cap. To explore the front with a population-based method, run the
 [pymoo NSGA-II example](../../examples/python/multiobjective_nsga2.py):
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/multiobjective_nsga2.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
 
 ```sh
 uv run --locked --project examples/python python examples/python/multiobjective_nsga2.py

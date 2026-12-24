@@ -119,6 +119,8 @@ programs, including imports and result checks.
 [JuMP implementation](../../examples/julia/resource_allocation.jl).
 JuMP expresses the model and delegates solving to HiGHS.
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/resource_allocation.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```julia
 @variable(model, x >= 0)
 @variable(model, y >= 0)
@@ -138,6 +140,8 @@ julia --project=examples/julia examples/julia/resource_allocation.jl
 
 [Pyomo implementation](../../examples/python/resource_allocation.py).
 Pyomo expresses the model and uses the `highspy` HiGHS interface.
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/resource_allocation.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
 
 ```python
 model.x = Var(domain=NonNegativeReals)
@@ -159,6 +163,8 @@ uv run --locked --project examples/python python examples/python/resource_alloca
 [Oximo implementation](../../examples/rust/src/main.rs).
 Oximo's HiGHS feature compiles the solver backend and requires Rust, Cargo,
 CMake, a C/C++ compiler, and libclang.
+
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/resource_allocation.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
 
 ```rust
 variable!(model, x >= 0.0);

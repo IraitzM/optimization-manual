@@ -1,0 +1,7 @@
+.git
+.quarto
+.pluto_cache
+_book
+__pycache__
+examples/python/.venv
+examples/rust/target

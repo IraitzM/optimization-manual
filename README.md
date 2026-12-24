@@ -24,6 +24,48 @@ quarto render
 The book does not execute its examples while rendering. Each language has a
 separate environment; you only need the one you want to run.
 
+## Run examples in your browser
+
+The examples also have browser-ready notebooks generated from the same source
+scripts:
+
+- **Python** notebooks are marimo scripts with PEP 723 dependencies and open in
+  [molab](https://molab.marimo.io/).
+- **Julia** notebooks are Pluto scripts with the pinned Julia environment
+  embedded and open through the book's Pluto exports; the export page includes
+  a button to edit or run the notebook on Binder.
+- **Rust** notebooks are evcxr Jupyter notebooks generated from jupytext
+  scripts; the Binder link opens the notebook directly in JupyterLab.
+
+| Example | Python | Julia | Rust |
+| --- | --- | --- | --- |
+| Resource allocation | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/resource_allocation.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/resource_allocation.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/resource_allocation.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Quadratic targets | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/quadratic_targets.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/quadratic_targets.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/quadratic_targets.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Nonlinear starts | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/nonconvex_starts.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/nonconvex_starts.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/nonconvex_starts.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Integer production | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/integer_production.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/integer_production.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/integer_production.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Uncertain demand | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/uncertain_demand.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/uncertain_demand.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/uncertain_demand.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Heuristic scheduling | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/heuristic_schedule.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | — | — |
+| Multi-objective epsilon | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/multiobjective_epsilon.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/multiobjective_epsilon.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/multiobjective_epsilon.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| NSGA-II trade-off | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/multiobjective_nsga2.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | — | — |
+| Network SDP | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/network_sdp.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/network_sdp.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/network_sdp.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Linear regression | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/linear_regression.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/linear_regression.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/linear_regression.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+| Distribution case | <a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/distribution_case.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> | <a href="https://iraitzm.github.io/optimization-manual/pluto/distribution_case.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a> | <a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/distribution_case.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a> |
+
+The generated notebooks live in `examples/*/notebooks/` and are checked against
+the source scripts by `python3 scripts/build_notebooks.py --check`. Regenerate
+them after editing an example with:
+
+```sh
+python3 scripts/build_notebooks.py
+```
+
+The Pluto HTML exports are generated during publishing with
+`julia scripts/export_pluto.jl`; to preview them locally after `quarto render`,
+run `julia scripts/export_pluto.jl _book/pluto .pluto_cache`. Binder builds its
+environment from [`binder/Dockerfile`](binder/Dockerfile); the first launch
+after a repository change builds the image, and the first Rust run in a fresh
+session compiles the Oximo dependencies, so allow a few minutes the first time.
+
 ### Regenerate the example figures
 
 The Pareto, scheduling, distribution, regression, and LP objective figures
@@ -41,7 +83,9 @@ checked-in figures and does not run this script during a book render.
 
 ## Run the first example
 
-All commands below are run from the repository root. The expected optimum is
+Prefer the browser? Use the links in
+[Run examples in your browser](#run-examples-in-your-browser) above. Otherwise,
+all commands below are run from the repository root. The expected optimum is
 4 units of A, 2 units of B, and a profit of 16.
 
 ### Julia

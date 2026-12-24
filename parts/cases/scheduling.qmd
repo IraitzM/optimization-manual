@@ -99,7 +99,9 @@ uv run --locked --project examples/python python examples/python/heuristic_sched
 ```
 
 The [source](../../examples/python/heuristic_schedule.py) reports each
-assignment, machine loads, and makespan. The genetic algorithm is a search
+assignment, machine loads, and makespan.
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/heuristic_schedule.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a> The genetic algorithm is a search
 method, not a proof of optimality; compare its result with the exact
 solver's status and the independent 15-hour lower bound above. This example
 is currently Python-only. Different optimal assignments can be equivalent,

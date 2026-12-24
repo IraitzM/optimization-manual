@@ -54,6 +54,8 @@ training loss, and separate holdout loss.
 
 [Linear regression example](../../examples/julia/linear_regression.jl):
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/linear_regression.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```sh
 julia --project=examples/julia examples/julia/linear_regression.jl
 ```
@@ -62,6 +64,8 @@ julia --project=examples/julia examples/julia/linear_regression.jl
 
 [Linear regression example](../../examples/python/linear_regression.py):
 
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/linear_regression.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
+
 ```sh
 uv run --locked --project examples/python python examples/python/linear_regression.py
 ```
@@ -69,6 +73,8 @@ uv run --locked --project examples/python python examples/python/linear_regressi
 ## Rust
 
 [Linear regression example](../../examples/rust/src/bin/linear_regression.rs):
+
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/linear_regression.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
 
 ```sh
 cargo run --locked --manifest-path examples/rust/Cargo.toml --bin linear_regression

@@ -52,7 +52,10 @@ learn all three.
 
 The [reading list](references.qmd) provides sources for going further. The
 runnable examples use separate language environments, so rendering the book
-does not require installing all the solvers.
+does not require installing all the solvers. Each example also has a link to
+run it in the browser (molab for Python, Pluto for Julia, and Binder for
+Rust); the [README](https://github.com/IraitzM/optimization-manual#run-examples-in-your-browser)
+collects all the links in one table.
 
 ## Related manuals
 

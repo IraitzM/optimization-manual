@@ -111,6 +111,8 @@ solver established optimality.
 
 [Complete JuMP example](../../examples/julia/integer_production.jl):
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/integer_production.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```julia
 @variable(model, x >= 0, Int)
 @variable(model, y >= 0, Int)
@@ -128,6 +130,8 @@ julia --project=examples/julia examples/julia/integer_production.jl
 ## Python
 
 [Complete Pyomo example](../../examples/python/integer_production.py):
+
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/integer_production.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
 
 ```python
 model.x = Var(domain=NonNegativeIntegers)
@@ -148,6 +152,8 @@ uv run --locked --project examples/python python examples/python/integer_product
 ## Rust
 
 [Complete Oximo example](../../examples/rust/src/bin/integer_production.rs):
+
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/integer_production.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
 
 ```rust
 variable!(model, x >= 0.0, Int);

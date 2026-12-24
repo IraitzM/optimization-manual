@@ -148,6 +148,8 @@ run the following commands from the repository root.
 
 [Complete JuMP example](../../examples/julia/quadratic_targets.jl):
 
+<a href="https://iraitzm.github.io/optimization-manual/pluto/quadratic_targets.html" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/open%20in-Pluto.jl-6a5acd?logo=julia&logoColor=white" alt="Open in Pluto" /></a>
+
 ```julia
 @variable(model, x >= 0)
 @variable(model, y >= 0)
@@ -163,6 +165,8 @@ julia --project=examples/julia examples/julia/quadratic_targets.jl
 
 [Complete Pyomo example](../../examples/python/quadratic_targets.py):
 
+<a href="https://molab.marimo.io/github/IraitzM/optimization-manual/blob/main/examples/python/notebooks/quadratic_targets.py" target="_blank" rel="noopener noreferrer"><img src="https://marimo.io/molab-shield.svg" alt="Open in molab" /></a>
+
 ```python
 model.x = Var(domain=NonNegativeReals)
 model.y = Var(domain=NonNegativeReals)
@@ -177,6 +181,8 @@ uv run --locked --project examples/python python examples/python/quadratic_targe
 ## Rust
 
 [Complete Oximo example](../../examples/rust/src/bin/quadratic_targets.rs):
+
+<a href="https://mybinder.org/v2/gh/IraitzM/optimization-manual/main?urlpath=lab/tree/examples/rust/notebooks/quadratic_targets.ipynb" target="_blank" rel="noopener noreferrer"><img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" /></a>
 
 ```rust
 variable!(model, x >= 0.0);
