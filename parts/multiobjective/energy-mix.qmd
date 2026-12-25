@@ -53,8 +53,20 @@ Another approach minimizes a weighted sum $wC(x)+(1-w)E(x)$. Weights require
 care because the objectives have different units and scales. In this example,
 $w<0.5$ selects $x=1$, $w>0.5$ selects $x=0$, and $w=0.5$ gives the same
 value for every feasible $x$. A single weighted solve therefore need not
-reveal the full range of trade-offs. More generally, weighted sums can miss
-some Pareto points when the feasible objective set is nonconvex.
+reveal the full range of trade-offs.
+
+More generally, weighted sums can miss Pareto points when the feasible
+objective set is nonconvex. @fig-weighted-sum-gap shows three candidate
+plans instead of a continuous mix: A at $(2,10)$, B at $(10,2)$, and C at
+$(7,7)$. No plan dominates C, so it is Pareto-optimal. Yet its weighted sum
+is always 7, while the better of A and B scores
+$\min(10-8w,\,2+8w)\leq6$ for every weight $w$. No choice of weights selects
+C. An emissions cap of 7 does, which is one reason the epsilon-constraint
+method is popular.
+
+![Three plans in the cost and emissions plane. The dashed line is a level
+set of the equal-weight sum passing through A and B; plan C lies above it,
+yet the emissions cap at 7 selects it.](../../assets/figures/weighted-sum-gap.svg){#fig-weighted-sum-gap fig-alt="Points plan A at 2, 10, plan B at 10, 2, and plan C at 7, 7, with a dashed line through A and B and a dotted horizontal line at emissions 7 through C."}
 
 ## Run exact and evolutionary approaches
 

@@ -14,8 +14,8 @@ convex; it can also express suitable convex quadratic constraints.
 
 ## A small geometric example
 
-Choose two real allocations to maximize their sum, with Euclidean magnitude
-at most one:
+Choose two real numbers $x$ and $y$, which may be negative, to maximize
+their sum while keeping their Euclidean length at most one:
 
 $$
 \begin{aligned}
@@ -45,12 +45,12 @@ those perturbations, not every possible disturbance.
 SOCPs and SDPs are both conic problems, but use different cones. They can
 be solved by suitable conic solvers, including Clarabel; the HiGHS examples
 in the preceding QP chapter do not imply support for arbitrary SOC
-constraints. This is a hand-checked introduction, not a new runnable
-implementation. See the [CVXPY SOCP example](https://www.cvxpy.org/examples/basic/socp.html)
+constraints. This chapter is worked by hand and has no runnable program. See
+the [CVXPY SOCP example](https://www.cvxpy.org/examples/basic/socp.html)
 and [MOSEK's conic quadratic modeling guide](https://docs.mosek.com/modeling-cookbook/cqo.html)
-for further conic modeling. MOSEK is a licensed solver; it is not required
-for this book's examples. Continue to the
-[semidefinite chapter](../sdp/network-connectivity.qmd) for another cone.
+(MOSEK is a licensed solver, not needed for this book) for further conic
+modeling. The [semidefinite chapter](../sdp/network-connectivity.qmd) uses
+another cone.
 
 ## Try it yourself
 
@@ -63,3 +63,6 @@ for this book's examples. Continue to the
 1. No: its Euclidean norm is $\sqrt{2}>1$.
 2. $2\sqrt{2}$, achieved at $(x,y)=(\sqrt{2},\sqrt{2})$.
 :::
+
+Next, leave convexity behind with
+[local minima of a nonconvex function](../nonlinear/local-minima.qmd).

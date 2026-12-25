@@ -89,6 +89,39 @@ $C(4)=12$. The expected-cost advantage over this mean-demand plan is 1.5
 for this model; it is not a universal improvement for all distributions or
 costs.
 
+![Left: expected cost as a function of production, with kinks at the two
+demand values. Right: the expected recourse cost alone, and the Benders cut
+built at $q=4$, which touches it there and stays below it
+everywhere.](../../assets/figures/two-stage-cost.svg){#fig-two-stage-cost fig-alt="Left: piecewise linear expected cost with minimum 12 at q equals 4 and the mean-demand plan at q equals 6 with cost 13.5. Right: piecewise linear recourse cost with a dashed line 9 minus q over 4 touching it at q equals 4."}
+
+## The newsvendor view, VSS, and EVPI
+
+This single-product model is a version of the classic **newsvendor
+problem**. Producing one more unit costs 1. It saves the shortage penalty of
+4 when demand turns out higher than $q$, and adds the holding cost of 1 when
+it does not. Balancing the two sides gives the **critical ratio**: the
+smallest $q$ with
+
+$$
+P(D\leq q)\geq\frac{4-1}{4+1}=0.6
+$$
+
+is optimal. Here $P(D\leq4)=0.75$, so $q=4$. If both scenarios had
+probability 0.5, then $P(D\leq4)=0.5<0.6$ and the answer jumps to 12, as
+the third exercise below confirms.
+
+Two standard numbers summarize what modeling uncertainty is worth:
+
+- The **value of the stochastic solution** (VSS) compares the mean-demand
+  plan with the scenario-based plan under the same distribution:
+  $13.5-12=1.5$.
+- The **expected value of perfect information** (EVPI) compares the
+  scenario-based plan with a *wait-and-see* cost, where production could be
+  chosen after seeing demand. That would mean producing 4 in the low
+  scenario and 12 in the high one, for an expected cost of
+  $0.75(4)+0.25(12)=6$. So EVPI is $12-6=6$: an upper bound on what better
+  forecasts could be worth here, not a plan anyone can follow.
+
 ## Scaling to more scenarios: Benders decomposition
 
 The example solves one **extensive-form** LP containing both scenarios at
@@ -111,9 +144,9 @@ $\theta\geq9-q/4$: at $q=4$ it gives 8, and it lower-bounds the expected
 recourse cost for every $q\geq0$. The master also needs a valid initial
 lower bound such as $\theta\geq0$. Successive cuts improve its lower
 bound; a feasible first-stage decision evaluated in all scenarios gives an
-upper bound. Stop when the bounds are sufficiently close. This cut is an
-illustration, not an iteration emitted by the examples, which use the
-extensive form.
+upper bound. Stop when the bounds are sufficiently close.
+@fig-two-stage-cost (right) draws this cut. The examples themselves solve
+the extensive form and do not emit Benders iterations.
 
 Decomposition is not automatically faster; its usefulness depends on model
 structure and subproblem cost. See [JuMP's Benders tutorial](https://jump.dev/JuMP.jl/stable/tutorials/algorithms/benders_decomposition/)
@@ -242,8 +275,8 @@ controlled exposure to adverse outcomes is the main concern.
 ::: {.callout-note collapse="true"}
 ## Check your reasoning
 
-1. It assumes the future demand is known when production is chosen. That is a
-   perfect-information comparison, not a feasible first-stage policy.
+1. It assumes the future demand is known when production is chosen. That is
+   the wait-and-see comparison behind EVPI, not a feasible first-stage policy.
 2. It is $6+0.75(2)+0.25(24)=13.5$.
 3. Producing 12 minimizes expected cost. Between 4 and 12, one additional unit
    costs 1 plus 0.5 in expected surplus but avoids 2 in expected shortage.

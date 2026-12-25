@@ -42,10 +42,14 @@ $u^2+v^2 \geq (u+v)^2/2$, so every feasible allocation has objective at least
 $1/2$. The proposed allocation attains that bound. The strict convexity of
 this objective makes the solution unique.
 
+::: {.callout-note}
+## Solver interface
+
 This example uses HiGHS for a continuous convex QP. The Python example uses
 Pyomo's `highs` interface for the quadratic objective, rather than the
-`appsi_highs` interface used in the linear example. Solver support depends on
-the formulation and interface; HiGHS is not a general nonlinear solver.
+`appsi_highs` interface used in the linear example. HiGHS handles convex
+QPs but is not a general nonlinear solver.
+:::
 
 ## How quadratic programs are solved
 
@@ -65,11 +69,10 @@ establish global optimality, subject to numerical tolerances. For a
 nonconvex quadratic objective, a local solution need not be globally best.
 Adding integer variables changes the problem class again.
 
-The examples use HiGHS' default QP settings; they do not explicitly select
-an interior-point method. HiGHS provides an active-set QP solver; consult
-the [solver documentation](https://ergo-code.github.io/HiGHS/stable/solvers/)
-for algorithms and options supported by a particular version. Do not assume
-every QP or mixed-integer QP is supported by every backend.
+The examples use HiGHS' default QP settings, which select its active-set QP
+solver; consult the
+[solver documentation](https://ergo-code.github.io/HiGHS/stable/solvers/)
+for the algorithms and options of a particular version.
 
 ## Checking a boundary solution: Lagrange multipliers and KKT
 
@@ -101,6 +104,16 @@ slack, and stationarity is $(-1,-1)+1(1,1)=(0,0)$. Thus all four
 conditions hold. Because this is a convex minimization problem with
 convex constraints, these KKT conditions certify a global optimum.
 
+![The contours of squared deviation are circles around the target. The
+optimum is where the smallest circle touches the capacity line. There the
+objective gradient and the scaled constraint gradient point in opposite
+directions and cancel.](../../assets/figures/quadratic-kkt.svg){#fig-quadratic-kkt fig-alt="Feasible triangle under the line x plus y equals 3, circular contours around the target at 3, 1, and two opposite arrows at the optimum 2.5, 0.5 labelled gradient of f equals minus 1, minus 1 and lambda times gradient of g equals 1, 1."}
+
+@fig-quadratic-kkt shows the geometry. Moving along the capacity line in
+either direction leaves the smallest contour, and moving off the line into
+the triangle points uphill. The multiplier $\lambda=1$ is exactly the
+scaling that makes the two arrows cancel.
+
 In general, KKT conditions require suitable constraint qualifications to
 be necessary at a local optimum. Without convexity, even a KKT point need
 not be a local minimum or a global solution. Multipliers and their signs
@@ -109,33 +122,6 @@ model $\lambda=1$ also gives the *local* reduction in optimal objective
 per extra unit of capacity; it is not valid for arbitrarily large changes.
 See [Boyd and Vandenberghe](https://web.stanford.edu/~boyd/cvxbook/)
 for duality, constraint qualifications, and optimality conditions.
-
-## Proximal methods for nonsmooth objectives
-
-Some models add a nonsmooth term, such as an absolute-value penalty. For
-an objective $f(x)+g(x)$ with smooth $f$, a **proximal-gradient** step is
-
-$$
-x_{k+1}=\operatorname{prox}_{\eta g}
-\left(x_k-\eta\nabla f(x_k)\right),
-\qquad
-\operatorname{prox}_{\eta g}(v)=
-\arg\min_z\left(g(z)+\frac{(z-v)^2}{2\eta}\right).
-$$
-
-Here $\eta>0$. The proximal operation balances reducing $g$ against
-staying close to the gradient step. For $g(z)=|z|$, it is
-**soft-thresholding**: $\operatorname{sign}(v)\max(|v|-\eta,0)$.
-For example, minimizing $\frac12(x-3)^2+|x|$, start at $x_0=0$ with
-$\eta=0.5$. The gradient step gives $v=1.5$ and soft-thresholding gives
-$x_1=1$. The optimum is $x=2$; one step need not reach it.
-
-For convex constrained problems, projection onto a closed convex feasible
-set is a special proximal operation, associated with its indicator
-function. Convergence depends on assumptions and step-size choice; a
-proximal operation itself can be costly. The QP programs below use HiGHS,
-not proximal gradient. See [Parikh and Boyd](https://web.stanford.edu/~boyd/papers/prox_algs.html)
-for nonsmooth and large-scale applications.
 
 ## Run the example
 

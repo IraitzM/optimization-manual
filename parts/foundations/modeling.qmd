@@ -43,6 +43,36 @@ An objective value and a solution are not the same thing: the solution is
 the choice of variables, while the objective is the resulting score. More
 than one feasible solution can have the same optimal objective.
 
+## Convex sets and functions
+
+Much of what a solver can promise depends on whether a model is **convex**.
+A set is convex when the straight segment between any two of its points
+stays inside the set. A function is convex when the chord between any two
+points on its graph never lies below the graph. In symbols, for any $a$, $b$
+and $0\leq\theta\leq1$,
+
+$$
+f\bigl(\theta a+(1-\theta)b\bigr)\leq\theta f(a)+(1-\theta)f(b).
+$$
+
+![A convex set keeps every segment inside; an L-shaped set does not. A
+convex function lies below its chords; a function with two valleys does
+not.](../../assets/figures/convexity.svg){#fig-convexity fig-alt="Four panels: an ellipse with an inner segment, an L-shaped set with a segment leaving it, a parabola below its chord, and a double-well curve above its chord."}
+
+Minimizing a convex function over a convex set has a very useful property:
+every local minimum is also a global minimum. For maximization the matching
+condition is a concave objective, since maximizing $f$ is the same as
+minimizing $-f$. Linear functions are both convex and concave, and linear
+constraints always describe a convex region, so the linear programs in the
+next chapters have this property. The squared deviations in the
+[quadratic chapter](../quadratic/targets.qmd) are convex too.
+
+The double-well function on the right of @fig-convexity reappears in the
+[nonlinear chapter](../nonlinear/local-minima.qmd), where a local method can
+stop in the wrong valley. Whole-number restrictions also break convexity: the
+integers between 0 and 5 leave gaps, which is why
+[integer models](../integer/setup.qmd) need different algorithms.
+
 ## Assumptions are part of the model
 
 This simple formulation assumes profit per unit is constant, each product's

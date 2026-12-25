@@ -25,15 +25,21 @@ B may be produced, subject to all limits. The constraint does *not* force B
 to be produced when $z=1$; it only ensures that producing B requires setup.
 Here, paying for an unused setup cannot improve the objective.
 
-Why use 4? Even if $x=0$, the material constraint gives $y \leq 4$. This is
-a valid upper bound on B production. A loose arbitrary bound can make a
-mixed-integer model harder to solve; a bound that is too small can exclude a
-valid optimal solution.
+This is a **big-M constraint**: a binary variable switches a limit on or
+off, here $y\leq Mz$ with $M=4$. Why 4? Even if $x=0$, the material
+constraint gives $y \leq 4$, so 4 is a valid upper bound on B production.
+Choosing $M$ well matters. A loose arbitrary value, such as $10^6$, weakens
+the relaxation discussed below and can make the model much harder to solve;
+a value that is too small can exclude a valid optimal solution.
 
 This is an integer linear program. Models with both continuous and integer
 variables are called **mixed-integer linear programs** (MILPs); the same
 modeling techniques apply. Integer restrictions can make an otherwise linear
 model substantially harder, even though no variable is multiplied by another.
+In complexity terms, integer linear programming is NP-hard: no known
+algorithm solves every instance in time polynomial in its size. Modern
+solvers still handle many practical models well, because they exploit
+relaxations, bounds, and problem structure.
 
 ## Solution and the role of relaxation
 
@@ -55,6 +61,19 @@ $(x,y,z)=(4,2,0.5)$. This fractional setup is not a valid integer decision,
 but the relaxed feasible region contains every integer solution, so its
 maximum is an upper bound on the integer optimum. The difference here is
 $15.25-15=0.25$ in objective units.
+
+![Left: integer plans inside the labor and material limits. Without setup
+only the green plans on the bottom edge are allowed, and the best earns 15.
+With setup the best plan earns 16 before the setup cost, 14.5 after it.
+Right: with 10 units of material, rounding the LP optimum either leaves the
+region or loses profit.](../../assets/figures/integer-lattice.svg){#fig-integer-lattice fig-alt="Two lattice plots. Left: integer points in the workshop polygon, bottom-row points marked as the no-setup branch with best point 5, 0, and best setup point 4, 2. Right: polygon for material 10 with LP optimum ten thirds, ten thirds, infeasible rounded point 4, 4, rounded-down point 3, 3 with profit 15, and integer optimum 4, 2 with profit 16."}
+
+The left panel of @fig-integer-lattice shows the two cases above as two
+sets of points. The right panel revisits the
+[resource-allocation exercise](../linear/resource-allocation.qmd#try-it-yourself)
+with 10 units of material: rounding $(10/3,10/3)$ up gives the infeasible
+$(4,4)$, rounding down gives $(3,3)$ with profit 15, and the true integer
+optimum is $(4,2)$ with profit 16.
 
 Branch-and-bound uses relaxations and bounds to help rule out parts of the
 search space. A time-limited solve can return a feasible plan without proving
@@ -85,10 +104,9 @@ illustrate a branch on the binary variable:
 decision into $z=0$ and $z=1$. The upper bounds are 15 and 14.5,
 respectively, compared with an incumbent profit of 15.](../../assets/figures/branch-and-bound.svg){#fig-branch-and-bound fig-alt="Root relaxation with upper bound 15.25 branches into z equals zero, bound 15, and z equals one, bound 14.5."}
 
-With both branches accounted for, the incumbent is optimal. This is an
-illustration, not a claim about the exact search performed by the examples:
-presolve, branching rules, heuristics, and solver tolerances can change the
-actual steps.
+With both branches accounted for, the incumbent is optimal. A real solver's
+search can differ: presolve, branching rules, heuristics, and tolerances all
+change the actual steps.
 
 **Branch-and-cut** strengthens relaxations with valid inequalities called
 *cuts*, which exclude fractional points without excluding feasible integer
@@ -170,25 +188,6 @@ cargo run --locked --manifest-path examples/rust/Cargo.toml --bin integer_produc
 ```
 :::
 
-## Try it yourself
-
-1. If setup costs nothing, is producing B still worthwhile?
-2. What would go wrong if the setup constraint were $y \leq 2z$?
-3. What additional constraint would require at least one unit of B whenever
-   setup is active?
-
-::: {.callout-note collapse="true"}
-## Check your reasoning
-
-1. Yes. $(x,y,z)=(4,2,1)$ is feasible and earns 16.
-2. It would incorrectly exclude feasible plans with 3 or 4 units of B.
-3. Add $y \geq z$, since $y$ is a nonnegative integer.
-:::
-
-For more integer modeling, see
-[OR-Tools' introduction](https://developers.google.com/optimization/mip) and
-[JuMP's knapsack example](https://jump.dev/JuMP.jl/stable/tutorials/linear/knapsack/).
-
 ## Binary quadratic optimization and adiabatic computing
 
 A binary quadratic objective includes products of binary decisions. A
@@ -210,4 +209,24 @@ by itself guarantee an optimal result or a quantum speedup.
 For examples of the reformulation, see the handbook's
 [QUBO chapter](https://iraitzm.github.io/qc-handbook/parts/algorithms/quboformulations.html)
 and its [optimization overview](https://iraitzm.github.io/qc-handbook/parts/algorithms/optimization.html).
+
+## Try it yourself
+
+1. If setup costs nothing, is producing B still worthwhile?
+2. What would go wrong if the setup constraint were $y \leq 2z$?
+3. What additional constraint would require at least one unit of B whenever
+   setup is active?
+
+::: {.callout-note collapse="true"}
+## Check your reasoning
+
+1. Yes. $(x,y,z)=(4,2,1)$ is feasible and earns 16.
+2. It would incorrectly exclude feasible plans with 3 or 4 units of B.
+3. Add $y \geq z$, since $y$ is a nonnegative integer.
+:::
+
+For more integer modeling, see
+[OR-Tools' introduction](https://developers.google.com/optimization/mip) and
+[JuMP's knapsack example](https://jump.dev/JuMP.jl/stable/tutorials/linear/knapsack/).
+
 Next, explore [production under uncertain demand](../uncertainty/two-stage.qmd).

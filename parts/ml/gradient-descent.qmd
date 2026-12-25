@@ -40,6 +40,33 @@ the training loss over those updates on a logarithmic scale.](../../assets/figur
 
 The holdout is plotted for comparison but is not used in the updates. The
 loss curve shows training loss, not holdout loss.
+
+## How large can the step be?
+
+For mean squared error the Hessian is constant:
+
+$$
+\nabla^2 J=\frac{2}{n}\begin{bmatrix}\sum_i x_i^2 & \sum_i x_i\\
+\sum_i x_i & n\end{bmatrix}
+=\begin{bmatrix}4&0\\0&2\end{bmatrix}
+$$
+
+for these five points. On a quadratic loss, gradient descent converges
+exactly when $\eta<2/\lambda_{\max}$, where $\lambda_{\max}$ is the largest
+Hessian eigenvalue. Here that means $\eta<2/4=0.5$. Within that range a
+larger step can be faster: $\eta=0.4$ beats $\eta=0.1$, while $\eta=0.55$
+overshoots further on every update along the $w$ direction.
+
+![Left: loss contours with the first 30 steps of gradient descent at
+$\eta=0.1$, curving toward the minimum. Right: training loss for three
+learning rates; only the one above 0.5
+diverges.](../../assets/figures/regression-learning-rates.svg){#fig-regression-learning-rates fig-alt="Left: elliptical contours with a descent path from 0, 0 to the minimum at 2, 1. Right: log-scale loss curves, two decreasing for learning rates 0.1 and 0.4 and one increasing for 0.55."}
+
+The contours are ellipses because the loss curves twice as steeply in $w$
+as in $b$. For neural networks the Hessian changes from point to point and
+is too large to compute, so this bound becomes a guide rather than a rule.
+It still explains why a learning rate that is slightly too large can make
+training blow up suddenly.
 The [plotting script](../../examples/python/plot_examples.py) uses the same
 Python training loop to regenerate the figure.
 
@@ -93,7 +120,7 @@ updates. Neither guarantees a global optimum for an arbitrary neural network.
 **Momentum** combines the current gradient with a moving history of
 previous gradients, helping updates accumulate in consistent directions.
 It can also overshoot, so its settings require tuning. A **learning-rate
-schedule** changes the step size during training—for example, reducing it
+schedule** changes the step size during training, for example reducing it
 after a chosen number of steps. A schedule is a hyperparameter choice, not
 a guarantee of convergence or better generalization. The runnable example
 uses fixed-rate batch gradient descent, not momentum, Adam, or a scheduler.
@@ -125,6 +152,7 @@ and the [Manual de IA Generativa](https://iraitzm.github.io/manual-ia-generativa
 ## Check your reasoning
 
 1. The gradient is $(-8,-2)$, so the new parameters are $(0.8,0.2)$.
-2. For example, $\eta=1$ makes the weight updates diverge for this dataset.
+2. Any $\eta>0.5$ diverges for this dataset, for example $\eta=0.55$ or
+   $\eta=1$, because $0.5=2/\lambda_{\max}$ is the stability limit.
 3. It is reserved for evaluation on data not used to fit the parameters.
 :::

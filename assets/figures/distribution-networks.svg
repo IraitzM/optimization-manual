@@ -39,14 +39,14 @@ L 284.858551 98.03659
    </g>
    <g id="text_1">
     <g id="patch_3">
-     <path d="M 189.65069 117.09426 
-L 205.511628 117.09426 
-L 205.511628 104.69426 
-L 189.65069 104.69426 
+     <path d="M 178.291315 117.09426 
+L 216.871003 117.09426 
+L 216.871003 104.69426 
+L 178.291315 104.69426 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="113.491916" transform="rotate(-0 197.581159 113.491916)">4 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="113.491916" transform="rotate(-0 197.581159 113.491916)">4 t @ 1</text>
    </g>
    <g id="patch_4">
     <path d="M 104.293345 127.974191 
@@ -59,14 +59,14 @@ L 284.092125 189.009027
    </g>
    <g id="text_2">
     <g id="patch_5">
-     <path d="M 189.65069 164.641057 
-L 205.511628 164.641057 
-L 205.511628 152.241057 
-L 189.65069 152.241057 
+     <path d="M 178.291315 164.641057 
+L 216.871003 164.641057 
+L 216.871003 152.241057 
+L 178.291315 152.241057 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="161.038713" transform="rotate(-0 197.581159 161.038713)">4 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="161.038713" transform="rotate(-0 197.581159 161.038713)">4 t @ 3</text>
    </g>
    <g id="patch_6">
     <path d="M 104.293345 251.084503 
@@ -79,14 +79,14 @@ L 285.458117 194.232258
    </g>
    <g id="text_3">
     <g id="patch_7">
-     <path d="M 189.65069 226.817637 
-L 205.511628 226.817637 
-L 205.511628 214.417637 
-L 189.65069 214.417637 
+     <path d="M 178.291315 226.817637 
+L 216.871003 226.817637 
+L 216.871003 214.417637 
+L 178.291315 214.417637 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="223.215293" transform="rotate(-0 197.581159 223.215293)">2 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="223.215293" transform="rotate(-0 197.581159 223.215293)">2 t @ 2</text>
    </g>
    <g id="patch_8">
     <path d="M 104.363065 252.046971 
@@ -99,14 +99,14 @@ L 284.108911 285.357774
    </g>
    <g id="text_4">
     <g id="patch_9">
-     <path d="M 189.65069 274.364433 
-L 205.511628 274.364433 
-L 205.511628 261.964433 
-L 189.65069 261.964433 
+     <path d="M 178.291315 274.364433 
+L 216.871003 274.364433 
+L 216.871003 261.964433 
+L 178.291315 261.964433 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="270.76209" transform="rotate(-0 197.581159 270.76209)">5 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="197.581159" y="270.76209" transform="rotate(-0 197.581159 270.76209)">5 t @ 1</text>
    </g>
    <g id="text_5">
     <g id="patch_10">
@@ -209,14 +209,14 @@ L 681.818311 98.03659
    </g>
    <g id="text_11">
     <g id="patch_16">
-     <path d="M 586.61045 117.09426 
-L 602.471388 117.09426 
-L 602.471388 104.69426 
-L 586.61045 104.69426 
+     <path d="M 575.251075 117.09426 
+L 613.830763 117.09426 
+L 613.830763 104.69426 
+L 575.251075 104.69426 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="113.491916" transform="rotate(-0 594.540919 113.491916)">4 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="113.491916" transform="rotate(-0 594.540919 113.491916)">4 t @ 1</text>
    </g>
    <g id="patch_17">
     <path d="M 501.253105 127.974191 
@@ -229,14 +229,14 @@ L 681.051885 189.009027
    </g>
    <g id="text_12">
     <g id="patch_18">
-     <path d="M 586.61045 164.641057 
-L 602.471388 164.641057 
-L 602.471388 152.241057 
-L 586.61045 152.241057 
+     <path d="M 575.251075 164.641057 
+L 613.830763 164.641057 
+L 613.830763 152.241057 
+L 575.251075 152.241057 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="161.038713" transform="rotate(-0 594.540919 161.038713)">3 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="161.038713" transform="rotate(-0 594.540919 161.038713)">3 t @ 3</text>
    </g>
    <g id="patch_19">
     <path d="M 501.253105 251.084503 
@@ -249,14 +249,14 @@ L 682.417877 194.232258
    </g>
    <g id="text_13">
     <g id="patch_20">
-     <path d="M 586.61045 226.817637 
-L 602.471388 226.817637 
-L 602.471388 214.417637 
-L 586.61045 214.417637 
+     <path d="M 575.251075 226.817637 
+L 613.830763 226.817637 
+L 613.830763 214.417637 
+L 575.251075 214.417637 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="223.215293" transform="rotate(-0 594.540919 223.215293)">3 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="223.215293" transform="rotate(-0 594.540919 223.215293)">3 t @ 2</text>
    </g>
    <g id="patch_21">
     <path d="M 501.322825 252.046971 
@@ -269,14 +269,14 @@ L 681.068671 285.357774
    </g>
    <g id="text_14">
     <g id="patch_22">
-     <path d="M 586.61045 274.364433 
-L 602.471388 274.364433 
-L 602.471388 261.964433 
-L 586.61045 261.964433 
+     <path d="M 575.251075 274.364433 
+L 613.830763 274.364433 
+L 613.830763 261.964433 
+L 575.251075 261.964433 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="270.76209" transform="rotate(-0 594.540919 270.76209)">4 t</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="594.540919" y="270.76209" transform="rotate(-0 594.540919 270.76209)">4 t @ 1</text>
    </g>
    <g id="text_15">
     <g id="patch_23">
@@ -369,7 +369,7 @@ z
    </g>
   </g>
   <g id="text_21">
-   <text style="font-size: 14px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="400.19976" y="17.837812" transform="rotate(-0 400.19976 17.837812)">Optimal shipment plans: positive routes only</text>
+   <text style="font-size: 14px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="400.19976" y="17.837812" transform="rotate(-0 400.19976 17.837812)">Optimal shipment plans: tonnes @ cost per tonne, positive routes only</text>
   </g>
  </g>
 </svg>

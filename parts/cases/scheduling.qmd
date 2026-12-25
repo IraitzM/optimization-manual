@@ -45,6 +45,10 @@ attains that lower bound and is therefore optimal for this model.
 The six-hour reduction compares the two plans under the *same* processing
 times and assumptions; it does not account for setup or delays.
 
+![Three schedules for the same five jobs: the first-come baseline, the
+balanced optimum, and the re-optimized plan when machine B is under
+maintenance for the first three hours.](../../assets/figures/schedule-comparison.svg){#fig-schedule-comparison fig-alt="Three Gantt charts. Baseline: machine A runs 8, 7 and 6 hours to finish at 21, machine B runs 5 and 4. Balanced: A runs 8 and 7, B runs 6, 5 and 4, both finish at 15. Maintenance: B is blocked until hour 3 then runs 7 and 6 to hour 16, A runs 8, 5 and 4 to hour 17."}
+
 ## Dynamic programming: reuse smaller decisions
 
 **Dynamic programming** solves overlapping subproblems and reuses their
@@ -56,15 +60,26 @@ $$
 R_k=R_{k-1}\cup\{s+p_k:s\in R_{k-1}\}.
 $$
 
-Each update either assigns that job to B or adds it to A. After all five
-jobs, choose a reachable $s$ minimizing $\max(s,30-s)$. For instance,
-$15\in R_5$ because jobs 8 and 7 can go to A, giving the optimum 15. To
-recover an assignment in general, record which choices produced each
-reachable load.
+Each update either assigns that job to B or adds it to A. For our jobs:
+
+| $k$ | Job added | Reachable loads on A, $R_k$ |
+|---:|---:|---|
+| 0 | none | 0 |
+| 1 | 8 | 0, 8 |
+| 2 | 7 | 0, 7, 8, 15 |
+| 3 | 6 | 0, 6, 7, 8, 13, 14, 15, 21 |
+| 4 | 5 | 0, 5, 6, 7, 8, 11, 12, 13, 14, 15, 18, 19, 20, 21, 26 |
+| 5 | 4 | every value from 4 to 26, plus 0 and 30 |
+
+After all five jobs, choose a reachable $s$ minimizing $\max(s,30-s)$. Since
+$15\in R_5$ (jobs 8 and 7 on A), the optimum is 15. To recover an assignment
+in general, record which choices produced each reachable load.
 
 With total integer duration $P$, a Boolean table takes $O(nP)$ time.
 This is **pseudo-polynomial**: $P$ can be large relative to the number
-of bits used to represent it. Rescaling fractional times to integers may
+of bits used to represent it. That is the best one can expect in general,
+because deciding whether two identical machines can split the work exactly
+in half is the NP-hard **partition problem**. Rescaling fractional times to integers may
 enlarge the table, and rounding changes the problem. Extra deadlines or
 setups may require a richer state or a different method. This is a
 hand-worked alternative; the runnable example below does not implement it.
@@ -107,12 +122,33 @@ solver's status and the independent 15-hour lower bound above. This example
 is currently Python-only. Different optimal assignments can be equivalent,
 including by swapping the machine labels.
 
+## Planned maintenance: a variant with a new answer
+
+Suppose machine B is under maintenance for the first 3 hours. Only its
+constraint changes:
+
+$$
+3+\sum_j p_j(1-z_j)\leq T.
+$$
+
+The balanced plan now finishes at $3+15=18$ on B, whichever machine gets
+which half. The lower bound changes too: the two machines must cover 30
+hours of jobs plus 3 hours of maintenance, so the later one finishes no
+earlier than $33/2=16.5$. Every duration is a whole number of hours, so the
+makespan is at least 17. Moving the 7-hour job to B and the 5-hour job to A
+attains it: A runs 8, 5, and 4 hours and finishes at 17, while B runs 7 and
+6 hours after maintenance and finishes at 16 (@fig-schedule-comparison,
+bottom).
+
+The dynamic program handles this variant without a new table: choose
+$s\in R_5$ minimizing $\max(s,\,33-s)$, which gives $s=16$ or $s=17$ and
+makespan 17. The runnable program solves only the original instance, so
+this variant is worked by hand.
+
 ## Operational review
 
 If one machine is unavailable for the whole run, one machine must process
 all 30 hours of work, so the same assumptions imply a 30-hour makespan.
-This is a hand-calculated what-if, not an output of the two-machine program.
-A temporary outage would need its timing and duration modeled explicitly.
 
 Before deploying the balanced plan, confirm processing-time estimates,
 machine compatibility, setup and changeover times, and due dates. Record the
@@ -123,7 +159,8 @@ allocation example, see [distributing limited stock](distribution.qmd).
 
 ## Try it yourself
 
-1. What are the machine loads for assignments $(8,6,4)$ and $(7,5)$?
+1. With machine B under maintenance for the first 3 hours, what makespan
+   does the balanced plan give? Why can the re-optimized plan beat it?
 2. Why is total workload divided by two a lower bound?
 3. If one machine cannot process the 8-hour job, does the balanced plan
    remain valid automatically?
@@ -131,7 +168,9 @@ allocation example, see [distributing limited stock](distribution.qmd).
 ::: {.callout-note collapse="true"}
 ## Check your reasoning
 
-1. The loads are 18 and 12 hours; the makespan is 18.
+1. The balanced plan finishes at 18, because B's 15 hours start at hour 3.
+   Re-optimizing gives A slightly more work than B, which compensates for
+   B's late start and reaches 17, the new lower bound.
 2. The two machines must process 30 hours in total, so their larger load
    cannot be less than the average of 15.
 3. No. The eligibility restriction must be included and the assignment

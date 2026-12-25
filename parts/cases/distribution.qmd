@@ -62,7 +62,11 @@ Flow conservation requires inflow to equal outflow at each warehouse and
 requires each store's total inflow, including shortage, to equal its
 demand. A warehouse may leave stock unused because its source arc has a
 capacity, not a required flow. Thus this network represents the stated
-model in both capacity scenarios. General min-cost flow algorithms exploit
+model in both capacity scenarios.
+
+![The distribution model as a minimum-cost flow. Solid arcs carry stock and
+show their cost per tonne; dashed arcs carry unmet demand at the store's
+penalty.](../../assets/figures/distribution-flow.svg){#fig-distribution-flow fig-alt="Flow network from a source with supply 15 to warehouses A and B with capacities 8 and 7, transport arcs to north, central and south stores labelled with costs 1, 3, 6 from A and 5, 2, 1 from B, and dashed shortage arcs from the source to each store with penalties 20, 12 and 8."} General min-cost flow algorithms exploit
 network structure and can be preferable to a general-purpose LP solver;
 performance depends on the instance.
 
@@ -124,8 +128,12 @@ before uncertainty is resolved, see
 shipments are drawn; the disrupted case has one tonne of unmet south
 demand.](../../assets/figures/distribution-networks.svg){#fig-distribution-networks fig-alt="Two warehouse-to-store networks compare normal cost 25 with disrupted cost 31; the disrupted network shows a one-tonne south shortage."}
 
-Arrows show physical shipments, not shortage. A missing arrow represents
-zero flow; the shortage is labeled separately at the affected store.
+Arrows show physical shipments, not shortage, labeled as tonnes @ cost per
+tonne. A missing arrow represents zero flow; the shortage is labeled
+separately at the affected store. Central is the only store served by both
+warehouses. B is cheaper for it by 1 per tonne, but B saves 5 per tonne on
+south, so the plan sends B's stock south first and lets A cover the rest of
+central.
 The [plotting script](../../examples/python/plot_examples.py) solves both
 Python scenarios to regenerate the figure.
 

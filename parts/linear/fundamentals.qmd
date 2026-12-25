@@ -38,7 +38,7 @@ Each constraint removes choices that cannot be used. Together, the constraints
 and domains form the **feasible region**. In two dimensions, a linear
 inequality describes a half-plane: for $2x+y \leq 10$, points on or below
 the line $2x+y=10$ satisfy the labor limit. Nonnegativity keeps the points
-in the first quadrant.
+in the first quadrant, leaving the triangle on the left of @fig-lp-outcomes.
 
 With more variables, we cannot draw the region as easily, but the idea is the
 same. A linear objective assigns a value to each feasible point. If an optimal
@@ -61,6 +61,11 @@ maximizing $x$ subject only to $x \geq 0$ is unbounded. A stopped solver may
 or may not have a feasible candidate; inspect both the termination and
 solution status rather than assuming it found an optimum.
 
+![Left: the labor limit and nonnegativity leave a triangle of feasible
+plans. Middle: two constraints with no common point make a model
+infeasible. Right: the objective levels (dashed) can keep improving inside
+the feasible region, so the model is unbounded.](../../assets/figures/lp-outcomes.svg){#fig-lp-outcomes fig-alt="Three panels: a shaded triangle under the line 2x plus y equals 10; two shaded half-planes x at most 1 and x at least 2 that do not overlap; a shaded half-plane x at least 0 with an arrow pointing to increasing x."}
+
 Solvers use floating-point arithmetic, so values such as a tiny negative
 number near zero can be within tolerance. Check residuals in the problem's
 units and investigate larger violations instead of relying on rounded output.
@@ -75,8 +80,10 @@ while maintaining primal feasibility. The picture is an intuition rather
 than a complete description: degeneracy can produce pivots with no objective
 improvement, and not every feasible region has corners.
 
-For the [resource-allocation model](resource-allocation.qmd), one possible
-path between feasible corners is:
+To see a path, borrow the model from the
+[next chapter](resource-allocation.qmd), which adds a material limit
+$x+2y\leq8$ to the labor limit. The feasible region becomes the polygon in
+@fig-simplex-geometry, and one possible path between its corners is:
 
 | Allocation $(x,y)$ | Profit | Interpretation |
 |---|---:|---|
@@ -89,11 +96,8 @@ $(0,0)$ to $(5,0)$ to $(4,2)$; a separate dashed path approaches the optimum
 through the interior.](../../assets/figures/simplex-and-interior.svg){#fig-simplex-geometry fig-alt="Feasible polygon with simplex path through three corners and a schematic interior path to the same optimum."}
 
 The blue path follows constraint boundaries between corners; the orange
-path illustrates an approach through the interior. Neither is a trace of a
-particular solver run.
-
-This illustrates the geometry; the exact pivots used by a solver depend on
-its formulation, preprocessing, and pivot rules. Dual simplex instead
+path illustrates an approach through the interior. A real solver's pivots
+depend on its formulation, preprocessing, and pivot rules. Dual simplex instead
 maintains dual feasibility while working toward primal feasibility. A
 simplex solver can also determine that an LP is infeasible or unbounded;
 not every model has a finite optimum.

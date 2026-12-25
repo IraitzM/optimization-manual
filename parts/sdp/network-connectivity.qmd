@@ -56,6 +56,14 @@ $z^\mathsf{T}Lz\geq t z^\mathsf{T}z$, hence
 $t\leq 3(x+y)/2\leq 1.5$. At $x=y=0.5$ the eigenvalues of $L$ are
 $0$, $1.5$, and $2.5$, so the bound is attained.
 
+![Left: the optimal network splits the budget equally between the two new
+edges. Right: algebraic connectivity along the budget line $x+y=1$; it
+peaks at the solver's answer.](../../assets/figures/sdp-connectivity.svg){#fig-sdp-connectivity fig-alt="Left: a triangle graph with a thick edge of weight 1 between nodes 1 and 2 and edges of weight 0.5 to node 3. Right: a concave curve of the second eigenvalue against x, rising from 1 at x equals 0 to 1.5 at x equals 0.5 and back to 1."}
+
+Spending the whole budget on one edge, say $x=1$ and $y=0$, still connects
+node 3, but only through node 1. @fig-sdp-connectivity shows that
+$\lambda_2$ then drops to 1. Splitting the budget gives node 3 two routes.
+
 Higher algebraic connectivity can be a useful proxy for connectivity and
 robustness, but does **not** guarantee performance under every edge or node
 failure. Actual resilience depends on the failure model, traffic, capacities,
@@ -77,20 +85,19 @@ well as other convex cones. A solver may report infeasibility or numerical
 difficulties instead of an optimum; check its status and residuals. The
 matrix operations required by SDP methods can become expensive as the
 problem grows, so solver choice, sparsity, and accuracy requirements matter.
-The examples use the solver's default settings, not a manually implemented
-interior-point algorithm.
+The examples use Clarabel's default settings.
 
 Another conic solver is [MOSEK](https://docs.mosek.com/modeling-cookbook/sdo.html),
-which also documents semidefinite modeling. It requires a license, including
-for eligible [academic use](https://www.mosek.com/products/academic-licenses/).
-MOSEK is an optional alternative for further study; the runnable examples
-below use Clarabel and have not been configured or tested with MOSEK.
+which also documents semidefinite modeling. It requires a license, with
+options for eligible [academic use](https://www.mosek.com/products/academic-licenses/);
+the examples below use Clarabel only.
 
 ## Solve and check
 
-The examples use the equivalent $2\times2$ matrix obtained by restricting
-the inequality to an orthonormal basis of the subspace perpendicular to
-$\mathbf{1}$:
+The examples use an equivalent $2\times2$ matrix. Take the orthonormal
+vectors $u_1=(1,-1,0)^\mathsf{T}/\sqrt2$ and $u_2=(1,1,-2)^\mathsf{T}/\sqrt6$,
+both perpendicular to $\mathbf{1}$. The entries $u_k^\mathsf{T}Lu_l$, minus
+$t$ on the diagonal, give
 
 $$
 \begin{bmatrix}

@@ -13,7 +13,8 @@
     <path d="M419 49 L431 61 M431 49 L419 61" stroke="#a3511b" stroke-width="3"/>
     <g font-size="16">
       <text x="470" y="221">x</text><text x="273" y="48">y</text><text x="245" y="236">0</text>
-      <text x="100" y="236">-1</text><text x="420" y="236">1</text><text x="240" y="61">1</text><text x="232" y="381">-1</text>
+      <text x="112" y="236">−1</text><text x="408" y="236">1</text><text x="272" y="76">1</text><text x="272" y="366">−1</text>
+      <text x="438" y="47" fill="#93400a">(1, 1)</text>
     </g>
     <g font-size="17">
       <circle cx="530" cy="95" r="7" fill="#1453a4"/>

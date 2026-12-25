@@ -198,7 +198,17 @@ They are useful locally, not promises for unlimited changes: eventually a
 different constraint or variable bound may determine the solution. A resource
 is worth buying only if its benefit exceeds its cost and the underlying
 assumptions still hold. Solvers may use different sign conventions when
-reporting dual values; check their documentation. For more, see
+reporting dual values; check their documentation.
+
+Variables have a matching quantity. The **reduced cost** of a product is its
+profit minus the value, at shadow prices, of the resources it uses. Both
+products are produced here, and both reduced costs are zero:
+$3-(2u+v)=0$ and $2-(u+2v)=0$. The labor-only model of the
+[first chapter](../foundations/modeling.qmd) is more interesting. There
+labor's shadow price is 2, product B's profit per hour. Product A uses 2
+hours worth 4 but earns only 3, so its reduced cost is $-1$ and the optimum
+makes none of it. A's profit would have to rise above 4 before producing it
+paid off. For more, see
 [JuMP's sensitivity tutorial](https://jump.dev/JuMP.jl/stable/tutorials/linear/lp_sensitivity/).
 
 ## Try it yourself
@@ -215,7 +225,8 @@ reporting dual values; check their documentation. For more, see
 2. Both quantities must be zero because they both consume labor.
 3. Require integer quantities. Rounding can violate a constraint: for example,
    rounding $(10/3,10/3)$ upward to $(4,4)$ uses 12 labor units, more than the
-   available 10.
+   available 10. Rounding down to $(3,3)$ is feasible but earns 15, while the
+   integer optimum $(4,2)$ earns 16 (@fig-integer-lattice).
 :::
 
 Next, explore a [quadratic objective](../quadratic/targets.qmd), then return

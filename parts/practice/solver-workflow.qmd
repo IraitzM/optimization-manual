@@ -3,8 +3,23 @@
 A solver result is the start of a decision review, not the end. Use this
 workflow to choose an appropriate method, diagnose failures, and check that
 the reported plan actually answers the question you intended to ask.
+The five steps below form a loop rather than a straight line: a failed check
+sends you back to the data or the model.
 
-## 1. Match the method to the model
+```{mermaid}
+%%| label: fig-solver-workflow
+%%| fig-cap: "The solver workflow. A status other than optimal, or a failed recalculation, leads to diagnosis and a revised model before anything is reported."
+flowchart LR
+  A[Match method<br/>to model] --> B[Solve]
+  B --> C{Read<br/>status}
+  C -- optimal or<br/>feasible --> D[Recalculate in<br/>original units]
+  C -- infeasible, unbounded,<br/>or error --> E[Diagnose data<br/>and model]
+  D -- checks fail --> E
+  E --> A
+  D -- checks pass --> F[Scale, repeat,<br/>and report]
+```
+
+## Match the method to the model
 
 Identify the variable domains and the structure of the objective and
 constraints *before* selecting a solver.
@@ -26,7 +41,7 @@ For method intuition, see [simplex and interior-point methods](../linear/fundame
 [quadratic programming methods](../quadratic/targets.qmd#how-quadratic-programs-are-solved),
 and [branch-and-bound](../integer/setup.qmd#branch-and-bound-and-branch-and-cut).
 
-## 2. Read the termination status first
+## Read the termination status first
 
 Status names and available details differ between interfaces. The following
 are interpretations, not a substitute for the backend's documentation:
@@ -47,7 +62,7 @@ distance between these bounds; implementations differ in how they normalize
 relative gaps, especially near zero. Report the definition, the incumbent,
 and the bound rather than calling a time-limited plan optimal.
 
-## 3. Recalculate in the original units
+## Recalculate in the original units
 
 Independently recompute the objective, each constraint's left- and
 right-hand sides, and variable bounds. For $a^\mathsf{T}x\leq b$, the
@@ -64,7 +79,7 @@ appropriate to the application, and account for solver settings and units;
 there is no universal safe threshold. Check nonnegativity, integrality, and
 matrix eigenvalues where applicable as well as the objective.
 
-## 4. Diagnose before changing the problem
+## Diagnose before changing the problem
 
 For an infeasible model, inspect the input data and model exported or printed
 by the modeling package. Check sums, indices, default bounds, inequality
@@ -82,7 +97,7 @@ than assuming either outcome. The
 [JuMP debugging guide](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/debugging/)
 shows these techniques in practice.
 
-## 5. Scale, repeat, and communicate
+## Scale, repeat, and communicate
 
 Use consistent units and avoid unnecessarily extreme coefficient ranges.
 For example, converting quantities from grams to tonnes requires converting

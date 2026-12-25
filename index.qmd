@@ -16,9 +16,10 @@ us compare feasible production plans consistently.
 
 We start with continuous linear optimization, where both the objective and
 constraints are linear and quantities may be fractional. From there, the
-book covers integer decisions, nonlinear problems, uncertainty, heuristics,
-multiple objectives, and semidefinite programming. It also introduces
-optimization in machine learning, including neural-network training.
+book covers quadratic and conic models, nonlinear problems, integer
+decisions, uncertainty, heuristics, multiple objectives, and semidefinite
+programming. It closes with a practical solver workflow, gradient descent as
+the core of machine-learning training, and two case studies.
 
 The emphasis is practical: translate a problem into a model, solve it, inspect
 the result, and ask whether its assumptions make sense. A solver does not make
@@ -44,11 +45,11 @@ learn all three.
 5. Plan production with [uncertain demand](parts/uncertainty/two-stage.qmd).
 6. Try [heuristic scheduling](parts/heuristics/genetic-scheduling.qmd) and
    [multi-objective optimization](parts/multiobjective/energy-mix.qmd).
-7. Explore [semidefinite programming](parts/sdp/network-connectivity.qmd)
-   and [gradient descent for machine learning](parts/ml/gradient-descent.qmd).
-8. Apply the [solver workflow](parts/practice/solver-workflow.qmd) to the
-   [distribution](parts/cases/distribution.qmd) and
-   [scheduling](parts/cases/scheduling.qmd) case studies.
+7. Explore [semidefinite programming](parts/sdp/network-connectivity.qmd),
+   then learn the [solver workflow](parts/practice/solver-workflow.qmd).
+8. See [gradient descent for machine learning](parts/ml/gradient-descent.qmd).
+9. Bring everything together in the [distribution](parts/cases/distribution.qmd)
+   and [scheduling](parts/cases/scheduling.qmd) case studies.
 
 The [reading list](references.qmd) provides sources for going further. The
 runnable examples use separate language environments, so rendering the book

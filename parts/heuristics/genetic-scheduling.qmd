@@ -34,8 +34,8 @@ through **crossover**, and changes bits through **mutation**. It repeats
 these steps until a stopping condition is met. Its output is the best solution
 found during that search, not an optimality certificate.
 
-The example uses a binary population of 20, a budget of 30 generations, and
-seed 7. Every bit string assigns each job to exactly one machine, so all
+The example uses a population of 20 bit strings, a budget of 30
+generations, and seed 7. Every bit string assigns each job to exactly one machine, so all
 representable assignments satisfy this simplified model's assignment
 constraints. Other problems need explicit constraint handling, such as
 repairing infeasible candidates; a good objective value is not enough if a
@@ -53,8 +53,10 @@ algorithm and the exact model.
 
 The script then solves the *same* instance as a mixed-integer linear program
 with HiGHS. It uses binary assignment variables and an upper bound $T$ on
-each machine's load, minimizing $T$. The solver status is checked before its
-solution is reported.
+each machine's load, minimizing $T$. This **epigraph** trick replaces the
+nonlinear $\max$ with linear constraints: $T$ must be at least each load,
+and minimizing it pushes $T$ down to the larger one. The solver status is
+checked before its solution is reported.
 
 ## Run and interpret the comparison
 
@@ -78,7 +80,9 @@ bound above, not the heuristic's success status, proves optimality here.
 ![The seeded genetic algorithm's assignment, shown as jobs on two machines.
 Both finish at time 15.](../../assets/figures/schedule-gantt.svg){#fig-schedule-gantt fig-alt="Gantt chart of the seeded genetic algorithm assignment: jobs 3, 4 and 5 on machine A, and jobs 1 and 2 on machine B, each finishing at time 15."}
 
-The bars use the assignment returned by the seeded Python run; their order
+The bars use the assignment returned by the seeded Python run. It is the
+mirror image of $(1,1,0,0,0)$: jobs 1 and 2 share machine B. Because the
+machines are identical, both describe the same schedule. The order of jobs
 within each machine is arbitrary because this model has no precedence rules.
 The [plotting script](../../examples/python/plot_examples.py) regenerates it.
 
