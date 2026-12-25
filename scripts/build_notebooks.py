@@ -134,6 +134,32 @@ def julia_notebook(name: str, source: str, project: str, manifest: str) -> str:
     project_id = "00000000-0000-0000-0000-000000000001"
     manifest_id = "00000000-0000-0000-0000-000000000002"
     title = title_for(name)
+
+    imports: list[str] = []
+    body_lines: list[str] = []
+    seen_body = False
+    for line in source.rstrip().splitlines():
+        stripped = line.strip()
+        if not seen_body and stripped.startswith(("using ", "import ")):
+            imports.append(stripped)
+            continue
+        if stripped:
+            seen_body = True
+        if seen_body:
+            body_lines.append(line)
+
+    cells: list[tuple[str, str]] = []
+    for index, statement in enumerate(imports, start=1):
+        cells.append((pluto_id(name, f"import-{index}"), statement))
+    body = "\n".join(body_lines).strip("\n")
+    cells.append((code_id, "begin\n" + textwrap.indent(body, "    ") + "\nend"))
+
+    rendered_cells = "\n\n".join(f"# ╔═╡ {cell_id}\n{content}" for cell_id, content in cells)
+    cell_order = [markdown_id, *[cell_id for cell_id, _ in cells], project_id, manifest_id]
+    order_lines = ["# ╔═╡ Cell order:", f"# ╟─{cell_order[0]}"]
+    for cell_id in cell_order[1:]:
+        order_lines.append(f"# ╠═{cell_id}")
+
     return f"""### A Pluto.jl notebook ###
 # v1.0.4
 
@@ -159,8 +185,7 @@ md\"\"\"
 Runnable example for the Optimization Manual.
 \"\"\"
 
-# ╔═╡ {code_id}
-{source.rstrip()}
+{rendered_cells}
 
 # ╔═╡ {project_id}
 PLUTO_PROJECT_TOML_CONTENTS = \"\"\"
@@ -172,11 +197,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = \"\"\"
 {manifest.rstrip()}
 \"\"\"
 
-# ╔═╡ Cell order:
-# ╟─{markdown_id}
-# ╠═{code_id}
-# ╟─{project_id}
-# ╟─{manifest_id}
+{chr(10).join(order_lines)}
 """
 
 

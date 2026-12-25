@@ -23,36 +23,43 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ f62a9052-f996-5f11-8af9-c3bca6a43699
+# ╔═╡ f1a3d33d-538b-5956-a26c-dff53ee0c4a4
 using JuMP
+
+# ╔═╡ 36be30e5-0cbe-5e01-afd4-d367e443b607
 using LinearAlgebra
+
+# ╔═╡ 2ac8bee8-fa55-5a09-b6f7-fa0095c3b3aa
 import Clarabel
 
-model = Model(Clarabel.Optimizer)
-set_silent(model)
-@variable(model, x >= 0)
-@variable(model, y >= 0)
-@variable(model, t)
-@constraint(model, x + y <= 1)
+# ╔═╡ f62a9052-f996-5f11-8af9-c3bca6a43699
+begin
+    model = Model(Clarabel.Optimizer)
+    set_silent(model)
+    @variable(model, x >= 0)
+    @variable(model, y >= 0)
+    @variable(model, t)
+    @constraint(model, x + y <= 1)
 
-off_diagonal = sqrt(3) / 2 * (x - y)
-matrix = Symmetric([
-    2 + (x + y) / 2 - t off_diagonal
-    off_diagonal 3 * (x + y) / 2 - t
-])
-@constraint(model, matrix in PSDCone())
-@objective(model, Max, t)
+    off_diagonal = sqrt(3) / 2 * (x - y)
+    matrix = Symmetric([
+        2 + (x + y) / 2 - t off_diagonal
+        off_diagonal 3 * (x + y) / 2 - t
+    ])
+    @constraint(model, matrix in PSDCone())
+    @objective(model, Max, t)
 
-optimize!(model)
-is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
-x_value, y_value, bound = value(x), value(y), value(t)
-laplacian = [
-    1 + x_value -1 -x_value
-    -1 1 + y_value -y_value
-    -x_value -y_value x_value + y_value
-]
-connectivity = eigvals(Symmetric(laplacian))[2]
-println("x=$x_value y=$y_value bound=$bound connectivity=$connectivity")
+    optimize!(model)
+    is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
+    x_value, y_value, bound = value(x), value(y), value(t)
+    laplacian = [
+        1 + x_value -1 -x_value
+        -1 1 + y_value -y_value
+        -x_value -y_value x_value + y_value
+    ]
+    connectivity = eigvals(Symmetric(laplacian))[2]
+    println("x=$x_value y=$y_value bound=$bound connectivity=$connectivity")
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -868,6 +875,9 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─518733c9-a532-5e19-b0ad-871c7388bf5c
+# ╠═f1a3d33d-538b-5956-a26c-dff53ee0c4a4
+# ╠═36be30e5-0cbe-5e01-afd4-d367e443b607
+# ╠═2ac8bee8-fa55-5a09-b6f7-fa0095c3b3aa
 # ╠═f62a9052-f996-5f11-8af9-c3bca6a43699
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

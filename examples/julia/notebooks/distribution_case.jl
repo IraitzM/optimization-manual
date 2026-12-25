@@ -23,39 +23,44 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ ae052ba5-103f-51aa-a59d-96b5091b6e7c
+# ╔═╡ 4a63238f-e7a3-5067-bda8-a19a73113ee2
 using JuMP
+
+# ╔═╡ 8d6ec529-bf24-599b-87e2-0ff79c3361e8
 import HiGHS
 
-const WAREHOUSES = ("A", "B")
-const STORES = ("north", "central", "south")
-const COST = [1.0 3.0 6.0; 5.0 2.0 1.0]
-const DEMAND = [4.0, 6.0, 5.0]
-const PENALTY = [20.0, 12.0, 8.0]
+# ╔═╡ ae052ba5-103f-51aa-a59d-96b5091b6e7c
+begin
+    const WAREHOUSES = ("A", "B")
+    const STORES = ("north", "central", "south")
+    const COST = [1.0 3.0 6.0; 5.0 2.0 1.0]
+    const DEMAND = [4.0, 6.0, 5.0]
+    const PENALTY = [20.0, 12.0, 8.0]
 
-function solve_case(name, capacity)
-    model = Model(HiGHS.Optimizer)
-    set_silent(model)
-    @variable(model, shipment[1:2, 1:3] >= 0)
-    @variable(model, shortage[1:3] >= 0)
-    @constraint(model, [i in 1:2], sum(shipment[i, j] for j in 1:3) <= capacity[i])
-    @constraint(model, [j in 1:3], sum(shipment[i, j] for i in 1:2) + shortage[j] == DEMAND[j])
-    @objective(model, Min, sum(COST[i, j] * shipment[i, j] for i in 1:2, j in 1:3) +
-                           sum(PENALTY[j] * shortage[j] for j in 1:3))
-    optimize!(model)
-    is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
+    function solve_case(name, capacity)
+        model = Model(HiGHS.Optimizer)
+        set_silent(model)
+        @variable(model, shipment[1:2, 1:3] >= 0)
+        @variable(model, shortage[1:3] >= 0)
+        @constraint(model, [i in 1:2], sum(shipment[i, j] for j in 1:3) <= capacity[i])
+        @constraint(model, [j in 1:3], sum(shipment[i, j] for i in 1:2) + shortage[j] == DEMAND[j])
+        @objective(model, Min, sum(COST[i, j] * shipment[i, j] for i in 1:2, j in 1:3) +
+                               sum(PENALTY[j] * shortage[j] for j in 1:3))
+        optimize!(model)
+        is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
 
-    println("scenario=$name total_cost=$(objective_value(model))")
-    for i in 1:2, j in 1:3
-        println("scenario=$name warehouse=$(WAREHOUSES[i]) store=$(STORES[j]) shipment=$(value(shipment[i, j]))")
+        println("scenario=$name total_cost=$(objective_value(model))")
+        for i in 1:2, j in 1:3
+            println("scenario=$name warehouse=$(WAREHOUSES[i]) store=$(STORES[j]) shipment=$(value(shipment[i, j]))")
+        end
+        for j in 1:3
+            println("scenario=$name store=$(STORES[j]) shortage=$(value(shortage[j]))")
+        end
     end
-    for j in 1:3
-        println("scenario=$name store=$(STORES[j]) shortage=$(value(shortage[j]))")
-    end
+
+    solve_case("normal", [8.0, 7.0])
+    solve_case("disrupted", [7.0, 7.0])
 end
-
-solve_case("normal", [8.0, 7.0])
-solve_case("disrupted", [7.0, 7.0])
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -871,6 +876,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─74fce6c9-5283-5b80-b725-9c3eeb4bbc28
+# ╠═4a63238f-e7a3-5067-bda8-a19a73113ee2
+# ╠═8d6ec529-bf24-599b-87e2-0ff79c3361e8
 # ╠═ae052ba5-103f-51aa-a59d-96b5091b6e7c
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

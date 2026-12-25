@@ -24,33 +24,35 @@ Runnable example for the Optimization Manual.
 """
 
 # ╔═╡ fbbdccf1-aa1d-5b9a-a12b-2ac084368916
-const TRAIN = [(-2.0, -3.0), (-1.0, -1.0), (0.0, 1.0), (1.0, 3.0), (2.0, 5.0)]
-const HOLDOUT = [(3.0, 7.0)]
+begin
+    const TRAIN = [(-2.0, -3.0), (-1.0, -1.0), (0.0, 1.0), (1.0, 3.0), (2.0, 5.0)]
+    const HOLDOUT = [(3.0, 7.0)]
 
-function loss_and_gradient(data, weight, bias)
-    errors = [weight * x + bias - y for (x, y) in data]
-    loss = sum(error^2 for error in errors) / length(data)
-    grad_weight = 2 * sum(error * x for ((x, _), error) in zip(data, errors)) / length(data)
-    grad_bias = 2 * sum(errors) / length(data)
-    return loss, grad_weight, grad_bias
-end
-
-function main()
-    weight, bias = 0.0, 0.0
-    initial_loss, initial_grad_weight, initial_grad_bias = loss_and_gradient(TRAIN, weight, bias)
-    for _ in 1:100
-        _, grad_weight, grad_bias = loss_and_gradient(TRAIN, weight, bias)
-        weight -= 0.1 * grad_weight
-        bias -= 0.1 * grad_bias
+    function loss_and_gradient(data, weight, bias)
+        errors = [weight * x + bias - y for (x, y) in data]
+        loss = sum(error^2 for error in errors) / length(data)
+        grad_weight = 2 * sum(error * x for ((x, _), error) in zip(data, errors)) / length(data)
+        grad_bias = 2 * sum(errors) / length(data)
+        return loss, grad_weight, grad_bias
     end
-    train_loss, _, _ = loss_and_gradient(TRAIN, weight, bias)
-    holdout_loss, _, _ = loss_and_gradient(HOLDOUT, weight, bias)
-    println("initial_loss=$initial_loss initial_grad_weight=$initial_grad_weight " *
-            "initial_grad_bias=$initial_grad_bias weight=$weight bias=$bias " *
-            "train_loss=$train_loss holdout_loss=$holdout_loss")
-end
 
-main()
+    function main()
+        weight, bias = 0.0, 0.0
+        initial_loss, initial_grad_weight, initial_grad_bias = loss_and_gradient(TRAIN, weight, bias)
+        for _ in 1:100
+            _, grad_weight, grad_bias = loss_and_gradient(TRAIN, weight, bias)
+            weight -= 0.1 * grad_weight
+            bias -= 0.1 * grad_bias
+        end
+        train_loss, _, _ = loss_and_gradient(TRAIN, weight, bias)
+        holdout_loss, _, _ = loss_and_gradient(HOLDOUT, weight, bias)
+        println("initial_loss=$initial_loss initial_grad_weight=$initial_grad_weight " *
+                "initial_grad_bias=$initial_grad_bias weight=$weight bias=$bias " *
+                "train_loss=$train_loss holdout_loss=$holdout_loss")
+    end
+
+    main()
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -867,5 +869,5 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─66c02ca3-e037-5d14-8631-9c0a2ab66787
 # ╠═fbbdccf1-aa1d-5b9a-a12b-2ac084368916
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

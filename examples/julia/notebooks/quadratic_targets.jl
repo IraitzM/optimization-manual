@@ -23,24 +23,29 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ a3a81d2d-1a65-590a-81f5-12750b3e334d
+# ╔═╡ 88bdf601-0fa4-51b8-8a06-8d1e68e243e7
 using JuMP
+
+# ╔═╡ 2f23a5a2-b64c-5f69-a8e4-d2e65ae53f47
 import HiGHS
 
-model = Model(HiGHS.Optimizer)
-set_silent(model)
+# ╔═╡ a3a81d2d-1a65-590a-81f5-12750b3e334d
+begin
+    model = Model(HiGHS.Optimizer)
+    set_silent(model)
 
-@variable(model, x >= 0)
-@variable(model, y >= 0)
-@constraint(model, x + y <= 3)
-@objective(model, Min, (x - 3)^2 + (y - 1)^2)
+    @variable(model, x >= 0)
+    @variable(model, y >= 0)
+    @constraint(model, x + y <= 3)
+    @objective(model, Min, (x - 3)^2 + (y - 1)^2)
 
-optimize!(model)
-is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
+    optimize!(model)
+    is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
 
-println("A: $(value(x))")
-println("B: $(value(y))")
-println("Deviation: $(objective_value(model))")
+    println("A: $(value(x))")
+    println("B: $(value(y))")
+    println("Deviation: $(objective_value(model))")
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -856,6 +861,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─eb9eaeec-5869-59e0-bf1a-a0400b48e719
+# ╠═88bdf601-0fa4-51b8-8a06-8d1e68e243e7
+# ╠═2f23a5a2-b64c-5f69-a8e4-d2e65ae53f47
 # ╠═a3a81d2d-1a65-590a-81f5-12750b3e334d
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

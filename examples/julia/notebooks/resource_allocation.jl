@@ -23,25 +23,30 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ 62e0b30d-d704-5cf2-8297-93cc966f1a6a
+# ╔═╡ 940d51b0-5381-5402-8c2c-05395c462e16
 using JuMP
+
+# ╔═╡ 643f9fcf-9bd5-52fc-a9b3-707fad0a34c6
 import HiGHS
 
-model = Model(HiGHS.Optimizer)
-set_silent(model)
+# ╔═╡ 62e0b30d-d704-5cf2-8297-93cc966f1a6a
+begin
+    model = Model(HiGHS.Optimizer)
+    set_silent(model)
 
-@variable(model, x >= 0)
-@variable(model, y >= 0)
-@constraint(model, 2x + y <= 10)
-@constraint(model, x + 2y <= 8)
-@objective(model, Max, 3x + 2y)
+    @variable(model, x >= 0)
+    @variable(model, y >= 0)
+    @constraint(model, 2x + y <= 10)
+    @constraint(model, x + 2y <= 8)
+    @objective(model, Max, 3x + 2y)
 
-optimize!(model)
-is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
+    optimize!(model)
+    is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
 
-println("A: $(value(x))")
-println("B: $(value(y))")
-println("Profit: $(objective_value(model))")
+    println("A: $(value(x))")
+    println("B: $(value(y))")
+    println("Profit: $(objective_value(model))")
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -857,6 +862,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─377fd752-f479-5093-a838-e85454cb9db1
+# ╠═940d51b0-5381-5402-8c2c-05395c462e16
+# ╠═643f9fcf-9bd5-52fc-a9b3-707fad0a34c6
 # ╠═62e0b30d-d704-5cf2-8297-93cc966f1a6a
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

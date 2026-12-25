@@ -23,21 +23,24 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ 9df6d533-4802-5804-8fb1-6087c61848f6
+# ╔═╡ 52e105c8-66ec-5583-bcef-43b545eec282
 using Optim
 
-objective(v) = (v[1]^2 - 1)^2 + 0.1v[1]
+# ╔═╡ 9df6d533-4802-5804-8fb1-6087c61848f6
+begin
+    objective(v) = (v[1]^2 - 1)^2 + 0.1v[1]
 
-function gradient!(g, v)
-    g[1] = 4v[1] * (v[1]^2 - 1) + 0.1
-end
+    function gradient!(g, v)
+        g[1] = 4v[1] * (v[1]^2 - 1) + 0.1
+    end
 
-for start in (-1.5, 1.5)
-    result = optimize(objective, gradient!, [start], LBFGS())
-    Optim.converged(result) || error("Optimizer did not converge for start $start: $result")
-    x = Optim.minimizer(result)[1]
-    grad = 4x * (x^2 - 1) + 0.1
-    println("start=$start x=$x f=$(Optim.minimum(result)) grad=$grad")
+    for start in (-1.5, 1.5)
+        result = optimize(objective, gradient!, [start], LBFGS())
+        Optim.converged(result) || error("Optimizer did not converge for start $start: $result")
+        x = Optim.minimizer(result)[1]
+        grad = 4x * (x^2 - 1) + 0.1
+        println("start=$start x=$x f=$(Optim.minimum(result)) grad=$grad")
+    end
 end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -854,6 +857,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─267ec923-8014-51fb-8773-e7917b93d4a8
+# ╠═52e105c8-66ec-5583-bcef-43b545eec282
 # ╠═9df6d533-4802-5804-8fb1-6087c61848f6
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

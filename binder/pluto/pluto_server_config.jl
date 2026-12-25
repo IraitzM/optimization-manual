@@ -1,8 +1,4 @@
 (
-    # Julia Compiler options: faster startup, slightly slower execution.
-    pkgimages="no",
-    optimize=1,
-
     # Binder already handles authentication.
     require_secret_for_open_links=false,
     require_secret_for_access=false,

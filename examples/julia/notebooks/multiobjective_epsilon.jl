@@ -23,21 +23,26 @@ md"""
 Runnable example for the Optimization Manual.
 """
 
-# ╔═╡ 3ca5305e-e095-5896-9290-4721f71a42a9
+# ╔═╡ 2e7e7d85-e7d6-5802-93fd-590b84bd1385
 using JuMP
+
+# ╔═╡ 4aa48621-aec0-5d9e-a132-9b2b40a0b543
 import HiGHS
 
-for cap in (10.0, 6.0, 2.0)
-    model = Model(HiGHS.Optimizer)
-    set_silent(model)
-    @variable(model, 0 <= share <= 1)
-    @constraint(model, 10 - 8share <= cap)
-    @objective(model, Min, 2 + 8share)
-    optimize!(model)
-    is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
+# ╔═╡ 3ca5305e-e095-5896-9290-4721f71a42a9
+begin
+    for cap in (10.0, 6.0, 2.0)
+        model = Model(HiGHS.Optimizer)
+        set_silent(model)
+        @variable(model, 0 <= share <= 1)
+        @constraint(model, 10 - 8share <= cap)
+        @objective(model, Min, 2 + 8share)
+        optimize!(model)
+        is_solved_and_feasible(model) || error("Solver did not find an optimal solution: $(termination_status(model))")
 
-    x = value(share)
-    println("cap=$cap share=$x cost=$(objective_value(model)) emissions=$(10 - 8x)")
+        x = value(share)
+        println("cap=$cap share=$x cost=$(objective_value(model)) emissions=$(10 - 8x)")
+    end
 end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -854,6 +859,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─fec0ade0-da1f-5f47-a80b-8f0e0db1f65f
+# ╠═2e7e7d85-e7d6-5802-93fd-590b84bd1385
+# ╠═4aa48621-aec0-5d9e-a132-9b2b40a0b543
 # ╠═3ca5305e-e095-5896-9290-4721f71a42a9
-# ╟─00000000-0000-0000-0000-000000000001
-# ╟─00000000-0000-0000-0000-000000000002
+# ╠═00000000-0000-0000-0000-000000000001
+# ╠═00000000-0000-0000-0000-000000000002

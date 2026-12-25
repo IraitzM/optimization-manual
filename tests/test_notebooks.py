@@ -28,6 +28,43 @@ class GeneratedNotebookTests(unittest.TestCase):
                 self.assertIn('"marimo"', text)
                 self.assertIn("app = marimo.App(", text)
 
+    def test_julia_notebooks_use_single_expression_cells(self):
+        notebooks = sorted((ROOT / "examples/julia/notebooks").glob("*.jl"))
+        self.assertGreater(len(notebooks), 0)
+        for path in notebooks:
+            with self.subTest(notebook=path.name):
+                cells = {}
+                current = None
+                for line in path.read_text().splitlines():
+                    if line.startswith("# ╔═╡ Cell order:"):
+                        current = None
+                    elif line.startswith("# ╔═╡ "):
+                        current = line[len("# ╔═╡ "):]
+                        cells[current] = []
+                    elif current is not None:
+                        cells[current].append(line)
+                code_cells = [
+                    "\n".join(lines).strip()
+                    for cell_id, lines in cells.items()
+                    if cell_id
+                    not in {
+                        "00000000-0000-0000-0000-000000000001",
+                        "00000000-0000-0000-0000-000000000002",
+                    }
+                ]
+                code_cells = [
+                    cell for cell in code_cells if not cell.startswith('md"""')
+                ]
+                self.assertTrue(
+                    any(
+                        cell.startswith("begin\n") and cell.endswith("\nend")
+                        for cell in code_cells
+                    )
+                )
+                for cell in code_cells:
+                    if cell.startswith(("using ", "import ")):
+                        self.assertNotIn("\n", cell)
+
     def test_rust_notebooks_use_evcxr_kernel(self):
         notebooks = sorted((ROOT / "examples/rust/notebooks").glob("*.ipynb"))
         self.assertGreater(len(notebooks), 0)

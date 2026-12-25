@@ -64,7 +64,8 @@ The Pluto HTML exports are generated during publishing with
 run `julia scripts/export_pluto.jl _book/pluto .pluto_cache`. Binder builds its
 environment from [`binder/Dockerfile`](binder/Dockerfile); the first launch
 after a repository change builds the image, and the first Rust run in a fresh
-session compiles the Oximo dependencies, so allow a few minutes the first time.
+session compiles the Oximo dependencies from the vendored crates, so allow
+several minutes the first time on Binder's single CPU.
 
 ### Regenerate the example figures
 
